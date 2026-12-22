@@ -1,0 +1,650 @@
+/* ==========================================================================
+   TRANG CHỦ
+   Các class tiện ích kiểu Tailwind (.bg-primary, .p-6, .flex ...) bên dưới CHỈ có tác dụng
+   bên trong <div class="clinic-home"> của Views/Home/Index.cshtml, nên không còn ghi đè
+   Bootstrap ở các trang khác. Vẫn giữ !important để thắng tiện ích của Bootstrap (cùng tên).
+   ========================================================================== */
+
+/* Color Utility Classes */
+.clinic-home .bg-surface {
+    background-color: var(--clinic-surface-bg, #f8f9ff) !important;
+}
+
+.clinic-home .bg-surface-container-lowest {
+    background-color: var(--clinic-surface, #ffffff) !important;
+}
+
+.clinic-home .bg-surface-container-low {
+    background-color: var(--clinic-surface-container-low, #eff4ff) !important;
+}
+
+.clinic-home .bg-surface-container {
+    background-color: var(--clinic-surface-container, #e5eeff) !important;
+}
+
+.clinic-home .bg-surface-container-high {
+    background-color: var(--clinic-surface-container-high, #dce9ff) !important;
+}
+
+.clinic-home .bg-primary {
+    background-color: var(--clinic-primary, #00685f) !important;
+}
+
+.clinic-home .bg-primary-container {
+    background-color: var(--clinic-primary-container, #008378) !important;
+}
+
+.clinic-home .bg-primary-fixed {
+    background-color: var(--clinic-primary-fixed, #89f5e7) !important;
+}
+
+.clinic-home .bg-primary-fixed\/25 {
+    background-color: rgba(137, 245, 231, 0.25) !important;
+}
+
+.clinic-home .bg-primary-fixed\/40 {
+    background-color: rgba(137, 245, 231, 0.4) !important;
+}
+
+.clinic-home .bg-secondary-fixed {
+    background-color: #dae2fd !important;
+}
+
+.clinic-home .bg-secondary-container {
+    background-color: #dae2fd !important;
+}
+
+.clinic-home .bg-tertiary-fixed {
+    background-color: #71f8e4 !important;
+}
+
+.clinic-home .bg-tertiary-fixed\/40 {
+    background-color: rgba(113, 248, 228, 0.4) !important;
+}
+
+.clinic-home .text-primary {
+    color: var(--clinic-primary, #00685f) !important;
+}
+
+.clinic-home .text-primary-container {
+    color: var(--clinic-primary-container, #008378) !important;
+}
+
+.clinic-home .text-on-primary {
+    color: #ffffff !important;
+}
+
+.clinic-home .text-on-surface {
+    color: var(--clinic-text-main, #0b1c30) !important;
+}
+
+.clinic-home .text-on-surface-variant {
+    color: var(--clinic-text-variant, #3d4947) !important;
+}
+
+.clinic-home .text-outline {
+    color: var(--clinic-outline, #6d7a77) !important;
+}
+
+.clinic-home .text-tertiary {
+    color: var(--clinic-primary-hover, #00685d) !important;
+}
+
+.clinic-home .text-on-tertiary-fixed {
+    color: #00201c !important;
+}
+
+.clinic-home .text-on-secondary-fixed {
+    color: #131b2e !important;
+}
+
+.clinic-home .text-on-secondary-container {
+    color: #5c647a !important;
+}
+
+/* Border Classes */
+.clinic-home .border-outline-variant\/30 {
+    border-color: rgba(188, 201, 198, 0.3) !important;
+}
+
+.clinic-home .border-outline-variant\/40 {
+    border-color: rgba(188, 201, 198, 0.4) !important;
+}
+
+.clinic-home .border-surface-container {
+    border-color: var(--clinic-surface-container, #e5eeff) !important;
+}
+
+/* Typography */
+.clinic-home .font-display-lg,
+.clinic-home .text-display-lg {
+    font-family: var(--clinic-font-family, 'Manrope', sans-serif);
+    font-size: 32px;
+    line-height: 40px;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+}
+
+@media (min-width: 768px) {
+    .clinic-home .font-display-lg,
+    .clinic-home .text-display-lg {
+        font-size: 40px;
+        line-height: 48px;
+    }
+
+}
+
+.clinic-home .font-headline-lg,
+.clinic-home .text-headline-lg {
+    font-family: var(--clinic-font-family, 'Manrope', sans-serif);
+    font-size: 24px;
+    line-height: 32px;
+    letter-spacing: -0.015em;
+    font-weight: 600;
+}
+
+@media (min-width: 768px) {
+    .clinic-home .font-headline-lg,
+    .clinic-home .text-headline-lg {
+        font-size: 28px;
+        line-height: 36px;
+    }
+
+}
+
+.clinic-home .font-headline-sm,
+.clinic-home .text-headline-sm {
+    font-family: var(--clinic-font-family, 'Manrope', sans-serif);
+    font-size: 18px;
+    line-height: 26px;
+    letter-spacing: -0.005em;
+    font-weight: 600;
+}
+
+.clinic-home .font-body-lg,
+.clinic-home .text-body-lg {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 400;
+}
+
+.clinic-home .font-body-md,
+.clinic-home .text-body-md {
+    font-size: 14px;
+    line-height: 22px;
+    font-weight: 400;
+}
+
+.clinic-home .font-body-sm,
+.clinic-home .text-body-sm {
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 400;
+}
+
+.clinic-home .font-label-lg,
+.clinic-home .text-label-lg {
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0.01em;
+    font-weight: 600;
+}
+
+.clinic-home .font-label-md,
+.clinic-home .text-label-md {
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.02em;
+    font-weight: 600;
+}
+
+.clinic-home .font-label-sm,
+.clinic-home .text-label-sm {
+    font-size: 11px;
+    line-height: 14px;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+}
+
+/* Layout & Containers */
+.clinic-home .px-margin {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+}
+
+@media (min-width: 768px) {
+    .clinic-home .px-margin {
+        padding-left: 2rem;
+        padding-right: 2rem;
+    }
+
+}
+
+.clinic-home .max-w-7xl {
+    max-width: 1280px;
+}
+
+.clinic-home .max-w-2xl {
+    max-width: 42rem;
+}
+
+.clinic-home .max-w-xl {
+    max-width: 36rem;
+}
+
+.clinic-home .mx-auto {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.clinic-home .w-fit {
+    width: fit-content;
+}
+
+.clinic-home .w-full {
+    width: 100%;
+}
+
+/* Spacing & Paddings */
+.clinic-home .p-1 {
+    padding: 0.25rem !important;
+}
+
+.clinic-home .p-2 {
+    padding: 0.5rem !important;
+}
+
+.clinic-home .p-2\.5 {
+    padding: 0.625rem !important;
+}
+
+.clinic-home .p-3 {
+    padding: 0.75rem !important;
+}
+
+.clinic-home .p-4 {
+    padding: 1rem !important;
+}
+
+.clinic-home .p-5 {
+    padding: 1.25rem !important;
+}
+
+.clinic-home .p-6 {
+    padding: 1.5rem !important;
+}
+
+.clinic-home .p-8 {
+    padding: 2rem !important;
+}
+
+.clinic-home .px-2\.5 {
+    padding-left: 0.625rem !important;
+    padding-right: 0.625rem !important;
+}
+
+.clinic-home .px-3 {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+}
+
+.clinic-home .px-3\.5 {
+    padding-left: 0.875rem !important;
+    padding-right: 0.875rem !important;
+}
+
+.clinic-home .px-4 {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+}
+
+.clinic-home .px-6 {
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
+}
+
+.clinic-home .py-0\.5 {
+    padding-top: 0.125rem !important;
+    padding-bottom: 0.125rem !important;
+}
+
+.clinic-home .py-1 {
+    padding-top: 0.25rem !important;
+    padding-bottom: 0.25rem !important;
+}
+
+.clinic-home .py-2 {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+}
+
+.clinic-home .py-2\.5 {
+    padding-top: 0.625rem !important;
+    padding-bottom: 0.625rem !important;
+}
+
+.clinic-home .py-3 {
+    padding-top: 0.75rem !important;
+    padding-bottom: 0.75rem !important;
+}
+
+.clinic-home .py-3\.5 {
+    padding-top: 0.875rem !important;
+    padding-bottom: 0.875rem !important;
+}
+
+.clinic-home .py-16 {
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+}
+
+.clinic-home .py-20 {
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+}
+
+.clinic-home .pt-0 {
+    padding-top: 0 !important;
+}
+
+.clinic-home .pt-1 {
+    padding-top: 0.25rem !important;
+}
+
+.clinic-home .pt-2 {
+    padding-top: 0.5rem !important;
+}
+
+.clinic-home .pt-5 {
+    padding-top: 1.25rem !important;
+}
+
+.clinic-home .mt-2 {
+    margin-top: 0.5rem !important;
+}
+
+.clinic-home .mt-5 {
+    margin-top: 1.25rem !important;
+}
+
+.clinic-home .space-y-2 > * + * {
+    margin-top: 0.5rem !important;
+}
+
+.clinic-home .space-y-3 > * + * {
+    margin-top: 0.75rem !important;
+}
+
+.clinic-home .space-y-4 > * + * {
+    margin-top: 1rem !important;
+}
+
+/* Service Card Specific Styles */
+.clinic-home .clinic-service-card {
+    padding: 1.5rem !important;
+    box-sizing: border-box !important;
+}
+
+.clinic-home .clinic-service-text-block {
+    padding: 5px !important;
+    box-sizing: border-box !important;
+}
+
+/* Flexbox & Grid */
+.clinic-home .grid {
+    display: grid;
+}
+
+.clinic-home .grid-cols-1 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+
+@media (min-width: 640px) {
+    .clinic-home .sm\:grid-cols-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .clinic-home .sm\:flex-row {
+        flex-direction: row !important;
+    }
+
+    .clinic-home .sm\:w-auto {
+        width: auto !important;
+    }
+
+}
+
+@media (min-width: 768px) {
+    .clinic-home .md\:grid-cols-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .clinic-home .md\:flex-row {
+        flex-direction: row !important;
+    }
+
+    .clinic-home .md\:items-end {
+        align-items: flex-end !important;
+    }
+
+    .clinic-home .md\:self-end {
+        align-self: flex-end !important;
+    }
+
+    .clinic-home .md\:w-auto {
+        width: auto !important;
+    }
+
+    .clinic-home .md\:p-12 {
+        padding: 3rem !important;
+    }
+
+}
+
+@media (min-width: 1024px) {
+    .clinic-home .lg\:grid-cols-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .clinic-home .lg\:grid-cols-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .clinic-home .lg\:grid-cols-12 {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .clinic-home .lg\:col-span-7 {
+        grid-column: span 7 / span 7;
+    }
+
+    .clinic-home .lg\:col-span-5 {
+        grid-column: span 5 / span 5;
+    }
+
+}
+
+.clinic-home .gap-2 {
+    gap: 0.5rem;
+}
+
+.clinic-home .gap-2\.5 {
+    gap: 0.625rem;
+}
+
+.clinic-home .gap-3 {
+    gap: 0.75rem;
+}
+
+.clinic-home .gap-4 {
+    gap: 1rem;
+}
+
+.clinic-home .gap-6 {
+    gap: 1.5rem;
+}
+
+.clinic-home .gap-8 {
+    gap: 2rem;
+}
+
+.clinic-home .gap-10 {
+    gap: 2.5rem;
+}
+
+.clinic-home .gap-12 {
+    gap: 3rem;
+}
+
+/* Shapes & Radii */
+.clinic-home .rounded-xl {
+    border-radius: 0.75rem !important;
+}
+
+.clinic-home .rounded-2xl {
+    border-radius: 1rem !important;
+}
+
+.clinic-home .rounded-3xl {
+    border-radius: 1.5rem !important;
+}
+
+.clinic-home .rounded-full {
+    border-radius: 9999px !important;
+}
+
+/* Shadows & Transitions */
+.clinic-home .shadow-sm {
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.clinic-home .shadow-md {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+}
+
+.clinic-home .shadow-lg {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+}
+
+.clinic-home .hover\:shadow-md:hover {
+    box-shadow: 0 6px 16px -2px rgba(0, 104, 95, 0.12), 0 2px 6px -2px rgba(0, 0, 0, 0.06);
+}
+
+.clinic-home .transition-all {
+    transition-property: all;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 200ms;
+}
+
+.clinic-home .transition-colors {
+    transition-property: color, background-color, border-color;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 200ms;
+}
+
+/* Buttons & Hovers */
+.clinic-home .hover\:bg-primary-container:hover {
+    background-color: #008378 !important;
+}
+
+.clinic-home .hover\:text-primary-container:hover {
+    color: #008378 !important;
+}
+
+.clinic-home .hover\:border-primary:hover {
+    border-color: var(--clinic-primary) !important;
+}
+
+.clinic-home .group:hover .group-hover\:text-primary {
+    color: var(--clinic-primary) !important;
+}
+
+/* Effects & Blurs */
+.clinic-home .blur-3xl {
+    filter: blur(64px);
+}
+
+.clinic-home .blur-2xl {
+    filter: blur(40px);
+}
+
+.clinic-home .backdrop-blur-md {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.clinic-home .backdrop-blur-xl {
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+/* Animation Pulse */
+@keyframes clinicPulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.4;
+        transform: scale(0.9);
+    }
+}
+
+.clinic-home .animate-pulse {
+    animation: clinicPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Line Clamp */
+.clinic-home .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Custom Text Underline */
+.clinic-home .underline.decoration-primary-fixed {
+    text-decoration: underline;
+    text-decoration-color: #89f5e7;
+    text-decoration-thickness: 4px;
+    text-underline-offset: 8px;
+}
+
+/* Hero Visual Box */
+.clinic-hero-visual {
+    min-height: 380px;
+    height: 100%;
+    background: linear-gradient(135deg, #e5eeff 0%, #eff4ff 50%, #dce9ff 100%);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.clinic-hero-visual-art {
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(137, 245, 231, 0.45) 0%, rgba(0, 104, 95, 0.08) 70%, transparent 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.clinic-hero-visual-art .material-symbols-outlined {
+    font-size: 80px;
+    color: var(--clinic-primary);
+    opacity: 0.85;
+}
+
+/* Thông báo đặt lịch thành công (trước đây nằm nhầm trong clinic-booking.css) */
+.clinic-home-alert {
+    max-width: 80rem;
+    margin: 1rem auto 0;
+    padding: 0.85rem 1rem;
+    border-radius: 0.75rem;
+    background: #e6f6f3;
+    color: #005049;
+    border: 1px solid #89f5e7;
+}
+

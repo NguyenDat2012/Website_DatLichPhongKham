@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Website_DatLichPhongKham</title>
+    <!-- Google Fonts: Manrope & Material Symbols Outlined -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/base/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/base/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layout/header.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layout/footer.css" asp-append-version="true" />
+    @* CSS riêng của từng trang: khai báo trong view bằng @section Styles { ... } *@
+    @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/Website_DatLichPhongKham.styles.css" asp-append-version="true" />
+</head>
+<body class="clinic-body">
+    <!-- Header phòng khám -->
+    @await Html.PartialAsync("_Header")
+
+    <!-- Nội dung chính -->
+    <div class="clinic-main-content">
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- Footer phòng khám -->
+    @await Html.PartialAsync("_Footer")
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/clinic-header.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

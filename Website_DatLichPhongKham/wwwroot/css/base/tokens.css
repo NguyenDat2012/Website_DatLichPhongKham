@@ -1,0 +1,40 @@
+/* ==========================================================================
+   DESIGN TOKENS - nguồn sự thật duy nhất cho màu, font, z-index (trang công khai)
+   Muốn đổi màu chủ đạo: sửa --clinic-primary ở đây, không sửa trong file trang.
+   Được nạp trong _Layout.cshtml, TRƯỚC mọi file CSS khác.
+   ========================================================================== */
+:root {
+    --clinic-primary: #00685f;
+    --clinic-primary-hover: #00685d;
+    --clinic-primary-container: #008378;
+    --clinic-primary-light: rgba(0, 104, 95, 0.1);
+    --clinic-primary-ring: rgba(0, 104, 95, 0.2);
+    --clinic-primary-fixed: #89f5e7;
+    --clinic-surface: #ffffff;
+    --clinic-surface-bg: #f8f9ff;
+    --clinic-surface-translucent: rgba(255, 255, 255, 0.92);
+    --clinic-surface-container: #e5eeff;
+    --clinic-surface-container-high: #dce9ff;
+    --clinic-surface-container-low: #eff4ff;
+    --clinic-surface-container-border: rgba(220, 233, 255, 0.7);
+    --clinic-text-main: #0b1c30;
+    --clinic-text-variant: #3d4947;
+    --clinic-outline: #6d7a77;
+    --clinic-outline-variant: #bcc9c6;
+    --clinic-font-family: 'Manrope', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --clinic-header-height: 64px;
+    --clinic-z-header: 1030;
+    --clinic-z-overlay: 1040;
+    --clinic-z-drawer: 1045;
+
+    /* Dùng cho trang đăng nhập / đăng ký (trước đây là --signin-* / --signup-*) */
+    --clinic-error: #ba1a1a;
+    --clinic-on-primary: #ffffff;
+    --clinic-secondary-fixed-soft: rgba(218, 226, 253, 0.3);
+}
+
+@media (min-width: 768px) {
+    :root {
+        --clinic-header-height: 80px;
+    }
+}

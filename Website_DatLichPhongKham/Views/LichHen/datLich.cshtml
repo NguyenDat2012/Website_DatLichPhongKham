@@ -1,0 +1,198 @@
+@model DatLichPageViewModel
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/booking.css" asp-append-version="true" />
+}
+
+@{
+    ViewData["Title"] = "Đặt lịch khám";
+    var doctorName = $"{Model.HocVi} {Model.TenBacSi}".Trim();
+    var giaText = string.Format(System.Globalization.CultureInfo.GetCultureInfo("vi-VN"), "{0:N0} ₫", Model.GiaKham);
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <section class="clinic-booking">
+        <div class="clinic-booking-error">@Model.ErrorMessage</div>
+    </section>
+}
+else
+{
+
+    <section class="clinic-booking"
+             id="clinicBookingRoot"
+             data-ma-dichvu="@Model.MaDichVu"
+             data-url-lich="@Url.Action("DatLich", "LichHen")">
+
+        <div class="clinic-booking-inner">
+            <div class="clinic-booking-hero">
+                <div>
+                    <div class="clinic-booking-kicker">
+                        <span class="clinic-booking-kicker-dot"></span>
+                        <span>Đặt Lịch Thăm Khám Trực Tuyến</span>
+                    </div>
+                    <h1 class="clinic-booking-title">Hồ Sơ &amp; Thời Gian Khám</h1>
+                </div>
+            </div>
+
+            <form id="clinicBookingForm" class="clinic-booking-grid" asp-controller="LichHen" asp-action="XacNhanDatLich" method="post" novalidate>
+                <input type="hidden" id="MaDichVu" name="MaDichVu" value="@Model.MaDichVu" />
+                <input type="hidden" id="MaBacSi" name="MaBacSi" value="@Model.MaBacSi" />
+                <input type="hidden" id="MaKhungGio" name="MaKhungGio" value="" />
+
+                <div class="clinic-booking-main">
+                    <div class="clinic-booking-card clinic-booking-service">
+                        <div class="clinic-booking-service-info">
+                            <img id="bookingDoctorImg"
+                                 class="clinic-booking-avatar"
+                                 alt="@doctorName"
+                                 src="@(string.IsNullOrWhiteSpace(Model.AnhBacSi) ? "/img/default_img_doctor.png" : Model.AnhBacSi)" />
+                            <div class="min-w-0">
+                                <span class="clinic-booking-badge">Chuyên khoa Da Liễu</span>
+                                <h3 class="clinic-booking-service-name">@Model.TenDichVu</h3>
+                                <p class="clinic-booking-service-doctor">
+                                    Bác sĩ phụ trách: <span class="font-semibold" data-bind="tenBacSi">@doctorName</span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="clinic-booking-service-meta">
+                            <span class="clinic-booking-price">@giaText</span>
+                            <button class="clinic-booking-change" type="button" id="bookingChangeDoctor">
+                                <span>Thay đổi</span>
+                                <span class="material-symbols-outlined" style="font-size: 14px;">edit</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="clinic-booking-form-error" id="bookingFormError" role="alert" @(string.IsNullOrEmpty(Model.FormError) ? "hidden" : null)>
+                        <span class="material-symbols-outlined" aria-hidden="true">error</span>
+                        <span id="bookingFormErrorText">@Model.FormError</span>
+                    </div>
+
+                    <div class="clinic-booking-card" id="bookingSchedule">
+                        <partial name="chonLich" model="Model" />
+                    </div>
+
+                    <div class="clinic-booking-card">
+                        <div class="clinic-booking-section-head">
+                            <h2 class="clinic-booking-section-title">
+                                <span class="material-symbols-outlined">person_outline</span>
+                                <span>Thông Tin Người Khám</span>
+                            </h2>
+                            
+                        </div>
+
+                        
+
+                        <div class="clinic-booking-fields">
+                            
+                            <div class="clinic-booking-field-full">
+                                <label class="clinic-booking-label" for="MoTaTinhTrang">Ghi chú tình trạng da &amp; Triệu chứng</label>
+                                <textarea class="clinic-booking-textarea" id="MoTaTinhTrang" name="MoTaTinhTrang" rows="3" placeholder="Mô tả ngắn gọn về tình trạng da, cảm giác ngứa, rát hoặc tiền sử dị ứng...">@Model.MoTaTinhTrang</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <aside class="clinic-booking-aside">
+                    <div class="clinic-booking-card">
+                        <div class="clinic-booking-summary-head">
+                            <h3 class="clinic-booking-summary-title">Chi Tiết Lịch Hẹn</h3>
+                            <span class="clinic-booking-hold">Tự động giữ chỗ</span>
+                        </div>
+
+                        <div class="clinic-booking-details">
+                            <div class="clinic-booking-detail">
+                                <span class="material-symbols-outlined">spa</span>
+                                <div>
+                                    <p class="clinic-booking-detail-label">Dịch vụ</p>
+                                    <p class="clinic-booking-detail-value">@Model.TenDichVu</p>
+                                </div>
+                            </div>
+                            <div class="clinic-booking-detail">
+                                <span class="material-symbols-outlined">stethoscope</span>
+                                <div>
+                                    <p class="clinic-booking-detail-label">Bác sĩ</p>
+                                    <p class="clinic-booking-detail-value" data-bind="tenBacSi">@doctorName</p>
+                                </div>
+                            </div>
+                            <div class="clinic-booking-detail">
+                                <span class="material-symbols-outlined">event</span>
+                                <div>
+                                    <p class="clinic-booking-detail-label">Thời gian</p>
+                                    <p class="clinic-booking-detail-value is-time" id="bookingSummaryTime">Chưa chọn</p>
+                                </div>
+                            </div>
+                            <div class="clinic-booking-detail">
+                                <span class="material-symbols-outlined">location_on</span>
+                                <div>
+                                    <p class="clinic-booking-detail-label">Địa điểm</p>
+                                    <p class="clinic-booking-detail-value" style="font-size: 12px; font-weight: 500;">@Model.DiaDiem</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="clinic-booking-pricing">
+                            <div class="clinic-booking-price-row">
+                                <span>Phí khám &amp; Phân tích da:</span>
+                                <span class="text-primary">Miễn phí</span>
+                            </div>
+                            <div class="clinic-booking-price-row">
+                                <span>Liệu trình y khoa:</span>
+                                <span>@giaText</span>
+                            </div>
+                            <div class="clinic-booking-total">
+                                <span class="clinic-booking-total-label">Tổng chi phí:</span>
+                                <span class="clinic-booking-total-value">@giaText</span>
+                            </div>
+                            <p class="clinic-booking-pay-note">Thanh toán tại phòng khám sau khi điều trị</p>
+                        </div>
+
+                        <button class="clinic-booking-submit" type="submit" id="bookingSubmitBtn">
+                            <span>Xác nhận Đặt lịch</span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">arrow_forward</span>
+                        </button>
+                        
+                        <p class="clinic-booking-secure">
+                            <span class="material-symbols-outlined">verified_user</span>
+                            <span>Bảo mật thông tin &amp; Miễn phí đổi lịch</span>
+                        </p>
+                    </div>
+                </aside>
+            </form>
+        </div>
+    </section>
+
+    <div id="bookingDoctorOverlay" class="clinic-booking-overlay"></div>
+    <div id="bookingDoctorModal" class="clinic-booking-modal" role="dialog" aria-modal="true" aria-label="Chọn bác sĩ">
+        <div class="clinic-booking-modal-head">
+            <h3>Chọn bác sĩ phụ trách</h3>
+            <button type="button" class="clinic-booking-modal-close" id="bookingCloseDoctorModal" aria-label="Đóng">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div class="clinic-booking-doctor-list" id="bookingDoctorList">
+            @foreach (var item in Model.DanhSachBacSi)
+            {
+                var bs = item.MaBacSiNavigation;
+                var anh = string.IsNullOrWhiteSpace(bs.AnhDaiDien) ? "/img/default_img_doctor.png" : bs.AnhDaiDien;
+                <button type="button"
+                        class="clinic-booking-doctor-btn @(bs.Id == Model.MaBacSi ? "is-selected" : "")"
+                        data-ma-bacsi="@bs.Id"
+                        data-hoc-vi="@bs.HocVi"
+                        data-ten="@bs.HoTen"
+                        data-anh="@anh">
+                    <img src="@anh" alt="">
+                    <div>
+                        <strong>@($"{bs.HocVi} {bs.HoTen}".Trim())</strong>
+                        <span>@bs.SoNamKinhNghiem năm kinh nghiệm</span>
+                    </div>
+                </button>
+            }
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/clinic-booking.js" asp-append-version="true"></script>
+}

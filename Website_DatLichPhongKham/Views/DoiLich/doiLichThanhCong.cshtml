@@ -1,0 +1,43 @@
+﻿@model KetQuaDoiLich
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/doi-lich.css" asp-append-version="true" />
+}
+
+@{
+    ViewData["Title"] = Model.DaHuyLich ? "Đã hủy lịch khám" : "Đổi lịch khám thành công";
+}
+
+<section class="clinic-reschedule">
+    <div class="clinic-reschedule-inner">
+        <div class="clinic-reschedule-state is-success">
+            <span class="material-symbols-outlined" aria-hidden="true">@(Model.DaHuyLich ? "event_busy" : "check_circle")</span>
+            <h1>@(Model.DaHuyLich ? "Đã hủy lịch khám" : "Đổi lịch khám thành công!")</h1>
+
+            @if (Model.DaHuyLich)
+            {
+                <p>Lịch khám của bạn đã được hủy. Bạn có thể đặt lịch mới bất cứ lúc nào.</p>
+            }
+            else
+            {
+                <p>Lịch hẹn mới của bạn đã được ghi nhận.</p>
+                <div class="clinic-reschedule-card clinic-reschedule-new">
+                    <div class="clinic-reschedule-old-grid">
+                        <div><span>Mã lịch hẹn</span><strong>#@Model.MaLichHenMoi</strong></div>
+                        <div><span>Dịch vụ</span><strong>@Model.TenDichVu</strong></div>
+                        <div><span>Bác sĩ</span><strong>@Model.TenBacSi</strong></div>
+                        <div><span>Thời gian</span><strong>@Model.GioBatDau?.ToString("HH:mm") - @Model.GioKetThuc?.ToString("HH:mm"), @Model.Ngay?.ToString("dd/MM/yyyy")</strong></div>
+                    </div>
+                </div>
+            }
+
+            <div class="clinic-reschedule-actions">
+                <a asp-controller="Home" asp-action="Index" class="clinic-reschedule-btn clinic-reschedule-btn--primary">Về trang chủ</a>
+                @if (!Model.DaHuyLich)
+                {
+                    <a asp-controller="BenhNhan" asp-action="Index" class="clinic-reschedule-btn clinic-reschedule-btn--ghost">Xem lịch hẹn của tôi</a>
+                }
+            </div>
+        </div>
+    </div>
+</section>

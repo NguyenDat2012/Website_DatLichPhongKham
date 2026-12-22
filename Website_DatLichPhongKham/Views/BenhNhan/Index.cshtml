@@ -1,0 +1,474 @@
+﻿@model BenhNhanIndexViewModel
+@using System.Globalization
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/patient.css" asp-append-version="true" />
+}
+
+
+@{
+    ViewData["Title"] = "Hồ sơ & Lịch hẹn";
+
+    CultureInfo vi = new("vi-VN");
+    ThongTinBenhNhanViewModel bn = Model.ThongTin;
+
+    string Thu(DateOnly d) => d.DayOfWeek switch
+    {
+        DayOfWeek.Monday => "Thứ Hai",
+        DayOfWeek.Tuesday => "Thứ Ba",
+        DayOfWeek.Wednesday => "Thứ Tư",
+        DayOfWeek.Thursday => "Thứ Năm",
+        DayOfWeek.Friday => "Thứ Sáu",
+        DayOfWeek.Saturday => "Thứ Bảy",
+        _ => "Chủ Nhật"
+    };
+
+    CultureInfo inv = CultureInfo.InvariantCulture;
+
+    string GioDau(LichHenBenhNhanViewModel l) => l.GioBatDau.ToString("HH:mm", inv);
+
+    string Gio(LichHenBenhNhanViewModel l) =>
+        GioDau(l) + " - " + l.GioKetThuc.ToString("HH:mm", inv);
+
+    string NgayDayDu(LichHenBenhNhanViewModel l) =>
+        Thu(l.NgayKham) + " " + l.NgayKham.ToString("dd/MM/yyyy", inv);
+
+    string Nhan(LichHenBenhNhanViewModel l) =>
+        "#" + l.MaLichHen + " (" + GioDau(l) + " " + l.NgayKham.ToString("dd/MM/yyyy", inv) + ")";
+
+    string Gia(decimal v) => v.ToString("N0", vi) + " đ";
+
+    string Bac(LichHenBenhNhanViewModel l) =>
+        string.IsNullOrWhiteSpace(l.HocVi) ? l.TenBacSi : $"{l.HocVi} {l.TenBacSi}";
+
+    bool coLichChoDoi = Model.LichSapToi.Any(l => l.LoaiTrangThai == "wait");
+    LichHenBenhNhanViewModel? lichGanNhat = Model.LichSapToi.FirstOrDefault();
+}
+
+<section class="clinic-patient" id="clinicPatientRoot">
+
+    <div class="clinic-patient-inner">
+
+        <!-- A. Thông tin bệnh nhân -->
+        <div class="clinic-patient-profile">
+            <div class="clinic-patient-profile-main">
+                <div class="clinic-patient-profile-info">
+                    <div class="clinic-patient-profile-title">
+                        <h1 class="clinic-patient-name">@bn.HoTen</h1>
+                        <span class="clinic-patient-code">Mã BN: @bn.MaBenhNhan</span>
+                    </div>
+                    <div class="clinic-patient-meta">
+                        <span class="clinic-patient-meta-item">
+                            <span class="material-symbols-outlined" aria-hidden="true">phone_iphone</span>
+                            <span>@bn.SoDienThoai</span>
+                        </span>
+                        <span class="clinic-patient-meta-item">
+                            <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+                            <span>@bn.Email</span>
+                        </span>
+                        <span class="clinic-patient-meta-item">
+                            <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+                            <span>@bn.DiaChi</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="clinic-patient-btn clinic-patient-btn--outline" id="clinicPatientEditBtn">
+                <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>
+                <span>Sửa hồ sơ</span>
+            </button>
+        </div>
+
+        <!-- B. Tab -->
+        <div class="clinic-patient-tabs" role="tablist">
+            <button type="button" class="clinic-patient-tab is-active" role="tab" id="clinicPatientTabUpcoming"
+                    data-tab="upcoming" aria-selected="true" aria-controls="clinicPatientPaneUpcoming">
+                <span class="material-symbols-outlined" aria-hidden="true">event_upcoming</span>
+                <span>Lịch khám sắp tới</span>
+                <span class="clinic-patient-tab-count">@Model.LichSapToi.Count</span>
+            </button>
+            <button type="button" class="clinic-patient-tab" role="tab" id="clinicPatientTabHistory"
+                    data-tab="history" aria-selected="false" aria-controls="clinicPatientPaneHistory">
+                <span class="material-symbols-outlined" aria-hidden="true">clinical_notes</span>
+                <span>Lịch sử khám</span>
+                <span class="clinic-patient-tab-count">@Model.LichSu.Count</span>
+            </button>
+        </div>
+
+        <!-- C. Lịch khám sắp tới -->
+        <div class="clinic-patient-pane is-active" id="clinicPatientPaneUpcoming" role="tabpanel" aria-labelledby="clinicPatientTabUpcoming">
+            <div class="clinic-patient-grid">
+                <div class="clinic-patient-col-main">
+                    @if (!Model.LichSapToi.Any())
+                    {
+                        <div class="clinic-patient-empty">
+                            <span class="material-symbols-outlined" aria-hidden="true">event_busy</span>
+                            <p>Bạn chưa có lịch khám sắp tới.</p>
+                            <a asp-controller="DichVu" asp-action="Index" class="clinic-patient-btn clinic-patient-btn--primary">
+                                <span class="material-symbols-outlined" aria-hidden="true">calendar_today</span>
+                                <span>Đặt lịch khám</span>
+                            </a>
+                        </div>
+                    }
+
+                    @foreach (var l in Model.LichSapToi)
+                    {
+                        <article class="clinic-patient-card"
+                                 data-id="@l.MaLichHen"
+                                 data-label="@Nhan(l)"
+                                 data-service="@l.TenDichVu"
+                                 data-doctor="@Bac(l)"
+                                 data-date="@l.NgayKham.ToString("yyyy-MM-dd", inv)">
+                            <div class="clinic-patient-card-head">
+                                <span class="clinic-patient-card-code">Mã lịch hẹn: #@l.MaLichHen</span>
+                                <span class="clinic-patient-status clinic-patient-status--@l.LoaiTrangThai">
+                                    @if (l.LoaiTrangThai == "ok")
+                                    {
+                                        <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                                    }
+                                    @l.NhanTrangThai
+                                </span>
+                            </div>
+
+                            <div class="clinic-patient-card-body">
+                                <h2 class="clinic-patient-card-title">@l.TenDichVu</h2>
+                                @if (!string.IsNullOrWhiteSpace(l.MoTaTinhTrang))
+                                {
+                                    <p class="clinic-patient-card-note">Tình trạng: @l.MoTaTinhTrang</p>
+                                }
+
+                                <div class="clinic-patient-info-grid">
+                                    <div class="clinic-patient-info">
+                                        <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+                                        <div>
+                                            <p class="clinic-patient-info-main">@Gio(l)</p>
+                                            <p class="clinic-patient-info-sub">@NgayDayDu(l)</p>
+                                        </div>
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(Model.DiaDiemKham))
+                                    {
+                                        <div class="clinic-patient-info">
+                                            <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+                                            <div>
+                                                <p class="clinic-patient-info-main">Địa điểm khám</p>
+                                                <p class="clinic-patient-info-sub">@Model.DiaDiemKham</p>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+
+                                <div class="clinic-patient-doctor">
+                                    <div class="clinic-patient-doctor-avatar" aria-hidden="true">
+                                        <span class="material-symbols-outlined">stethoscope</span>
+                                    </div>
+                                    <div class="clinic-patient-doctor-info">
+                                        <p class="clinic-patient-info-main">@Bac(l)</p>
+                                        <p class="clinic-patient-info-sub">Phí khám: @Gia(l.GiaKham)</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            @if (l.CoTheHuy || l.CoTheDoi)
+                            {
+                                <div class="clinic-patient-card-actions">
+                                    @if (l.CoTheHuy)
+                                    {
+                                        <button type="button" class="clinic-patient-btn clinic-patient-btn--ghost" data-action="cancel">
+                                            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                                            <span>Hủy lịch</span>
+                                        </button>
+                                    }
+                                    @if (l.CoTheDoi)
+                                    {
+                                        <a asp-action="Index" asp-route-doiLich="@l.MaLichHen" class="clinic-patient-btn clinic-patient-btn--primary">
+                                            <span class="material-symbols-outlined" aria-hidden="true">edit_calendar</span>
+                                            <span>Đổi lịch hẹn</span>
+                                        </a>
+                                    }
+                                </div>
+                            }
+                        </article>
+                    }
+                </div>
+
+                <!-- E. Khu vực nhắc nhở: chỉ thông tin có thật -->
+                <aside class="clinic-patient-col-side">
+                    <div class="clinic-patient-side-card">
+                        <p class="clinic-patient-side-title">
+                            <span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>
+                            Nhắc lịch khám
+                        </p>
+                        @if (lichGanNhat != null)
+                        {
+                            <p class="clinic-patient-side-text">
+                                Lịch gần nhất của bạn: <strong>@GioDau(lichGanNhat) - @NgayDayDu(lichGanNhat)</strong>
+                                tại @(string.IsNullOrWhiteSpace(Model.DiaDiemKham) ? "phòng khám" : Model.DiaDiemKham).
+                            </p>
+                        }
+                        else
+                        {
+                            <p class="clinic-patient-side-text">Bạn chưa có lịch khám nào sắp tới.</p>
+                        }
+                        @if (coLichChoDoi)
+                        {
+                            <p class="clinic-patient-side-text">
+                                Lịch ở trạng thái <strong>Chờ đổi lịch</strong> không thể tự hủy hoặc đổi tại đây. Vui lòng liên hệ phòng khám.
+                            </p>
+                        }
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.HotlineDialNumber) || !string.IsNullOrWhiteSpace(Model.DiaDiemKham))
+                    {
+                        <div class="clinic-patient-side-card clinic-patient-side-card--soft">
+                            <p class="clinic-patient-side-title">
+                                <span class="material-symbols-outlined" aria-hidden="true">support_agent</span>
+                                Cần hỗ trợ?
+                            </p>
+                            @if (!string.IsNullOrWhiteSpace(Model.HotlineDialNumber))
+                            {
+                                <p class="clinic-patient-side-text">
+                                    Hotline: <a href="tel:@Model.HotlineDialNumber"><strong>@Model.HotlineText</strong></a>
+                                </p>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(Model.DiaDiemKham))
+                            {
+                                <p class="clinic-patient-side-text">Địa chỉ: @Model.DiaDiemKham</p>
+                            }
+                        </div>
+                    }
+                </aside>
+            </div>
+        </div>
+
+        <!-- D. Lịch sử khám -->
+        <div class="clinic-patient-pane" id="clinicPatientPaneHistory" role="tabpanel" aria-labelledby="clinicPatientTabHistory" hidden>
+            <div class="clinic-patient-history">
+                <div class="clinic-patient-history-head">
+                    <div>
+                        <h2 class="clinic-patient-history-title">Lịch sử khám</h2>
+                        <p class="clinic-patient-history-sub">Các lịch hẹn đã qua hoặc đã hủy</p>
+                    </div>
+                    <span class="clinic-patient-history-total">Tổng: @Model.LichSu.Count lịch hẹn</span>
+                </div>
+
+                @if (!Model.LichSu.Any())
+                {
+                    <div class="clinic-patient-empty clinic-patient-empty--inline">
+                        <span class="material-symbols-outlined" aria-hidden="true">history</span>
+                        <p>Chưa có lịch sử khám.</p>
+                    </div>
+                }
+
+                <div class="clinic-patient-history-list">
+                    @foreach (var l in Model.LichSu)
+                    {
+                        <div class="clinic-patient-history-row">
+                            <div class="clinic-patient-history-main">
+                                <div class="clinic-patient-history-line">
+                                    <span class="clinic-patient-history-date">@l.NgayKham.ToString("dd/MM/yyyy", inv)</span>
+                                    <span class="clinic-patient-history-service">• @l.TenDichVu</span>
+                                    <span class="clinic-patient-status clinic-patient-status--@l.LoaiTrangThai">@l.NhanTrangThai</span>
+                                </div>
+                                <p class="clinic-patient-history-detail">
+                                    @Bac(l) • @Gio(l) • Mã #@l.MaLichHen • @Gia(l.GiaKham)
+                                </p>
+                                @if (!string.IsNullOrWhiteSpace(l.MoTaTinhTrang))
+                                {
+                                    <p class="clinic-patient-history-detail">Tình trạng: @l.MoTaTinhTrang</p>
+                                }
+                                @if (l.LoaiTrangThai == "cancel" && !string.IsNullOrWhiteSpace(l.LyDoHuy))
+                                {
+                                    <p class="clinic-patient-history-detail">Lý do hủy: @l.LyDoHuy</p>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- F. Modal sửa hồ sơ-->
+    <div class="clinic-patient-overlay" id="clinicPatientEditModal" hidden="@(!Model.MoModalSua)">
+        <form asp-action="CapNhatThongTin" method="post" novalidate class="clinic-patient-modal clinic-patient-modal--wide" role="dialog" aria-modal="true" aria-labelledby="clinicPatientEditTitle">
+            <div class="clinic-patient-modal-head">
+                <div class="clinic-patient-modal-icon"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span></div>
+                <div class="clinic-patient-modal-heading">
+                    <h3 id="clinicPatientEditTitle">Sửa hồ sơ</h3>
+                    <p>Cập nhật thông tin cá nhân của bạn</p>
+                </div>
+                <button type="button" class="clinic-patient-modal-close" data-close aria-label="Đóng">
+                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                </button>
+            </div>
+
+            <div asp-validation-summary="ModelOnly" class="clinic-patient-modal-error"></div>
+
+            <div class="clinic-patient-form">
+                <div class="clinic-patient-field clinic-patient-field--full">
+                    <label asp-for="FormSua.HoTen">Họ và tên</label>
+                    <input asp-for="FormSua.HoTen" maxlength="50" autocomplete="name" data-original="@bn.HoTen" />
+                    <span asp-validation-for="FormSua.HoTen" class="clinic-patient-field-error"></span>
+                </div>
+                <div class="clinic-patient-field">
+                    <label asp-for="FormSua.NgaySinh">Ngày sinh</label>
+                    <input asp-for="FormSua.NgaySinh" type="date" asp-format="{0:yyyy-MM-dd}" max="@Model.HomNay" autocomplete="bday" data-original="@bn.NgaySinh.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="FormSua.NgaySinh" class="clinic-patient-field-error"></span>
+                </div>
+                <div class="clinic-patient-field">
+                    <label asp-for="FormSua.GioiTinh">Giới tính</label>
+                    <input asp-for="FormSua.GioiTinh" maxlength="10" data-original="@bn.GioiTinh" />
+                    <span asp-validation-for="FormSua.GioiTinh" class="clinic-patient-field-error"></span>
+                </div>
+                <div class="clinic-patient-field">
+                    <label asp-for="FormSua.Email">Email</label>
+                    <input asp-for="FormSua.Email" type="email" autocomplete="email" data-original="@bn.Email" />
+                    <span asp-validation-for="FormSua.Email" class="clinic-patient-field-error"></span>
+                </div>
+                <div class="clinic-patient-field">
+                    <label asp-for="FormSua.SoDienThoai">Số điện thoại</label>
+                    <input asp-for="FormSua.SoDienThoai" type="tel" maxlength="15" autocomplete="tel" data-original="@bn.SoDienThoai" />
+                    <span asp-validation-for="FormSua.SoDienThoai" class="clinic-patient-field-error"></span>
+                </div>
+                <div class="clinic-patient-field clinic-patient-field--full">
+                    <label asp-for="FormSua.DiaChi">Địa chỉ</label>
+                    <input asp-for="FormSua.DiaChi" maxlength="100" autocomplete="street-address" data-original="@bn.DiaChi" />
+                    <span asp-validation-for="FormSua.DiaChi" class="clinic-patient-field-error"></span>
+                </div>
+            </div>
+
+            <div class="clinic-patient-modal-actions">
+                <button type="button" class="clinic-patient-btn clinic-patient-btn--soft" data-close>Đóng</button>
+                <button type="submit" class="clinic-patient-btn clinic-patient-btn--primary">Lưu thay đổi</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- F. Modal đổi lịch: server render khi có Index?doiLich=... -->
+    @if (Model.DoiLich != null)
+    {
+        DoiLichViewModel doi = Model.DoiLich;
+        <div class="clinic-patient-overlay" id="clinicPatientRescheduleModal">
+            <div class="clinic-patient-modal" role="dialog" aria-modal="true" aria-labelledby="clinicPatientRescheduleTitle">
+                <div class="clinic-patient-modal-head">
+                    <div class="clinic-patient-modal-icon"><span class="material-symbols-outlined" aria-hidden="true">edit_calendar</span></div>
+                    <div class="clinic-patient-modal-heading">
+                        <h3 id="clinicPatientRescheduleTitle">Đổi lịch khám</h3>
+                        <p>Lịch hẹn hiện tại: @doi.Nhan</p>
+                    </div>
+                    <a asp-action="Index" class="clinic-patient-modal-close" aria-label="Đóng">
+                        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                    </a>
+                </div>
+
+                <form asp-action="Index" method="get" class="clinic-patient-form">
+                    <input type="hidden" name="doiLich" value="@doi.MaLichHen" />
+                    <div class="clinic-patient-field">
+                        <label for="cpBacSiMoi">Chọn bác sĩ</label>
+                        <select id="cpBacSiMoi" name="maBacSiMoi" data-auto-submit>
+                            @foreach (var bs in doi.BacSis)
+                            {
+                                <option value="@bs.Id" selected="@(bs.Id == doi.MaBacSiChon)">@bs.TenHienThi</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="clinic-patient-field">
+                        <label for="cpNgayMoi">Chọn ngày khám mới</label>
+                        <input id="cpNgayMoi" name="ngayDoi" type="date" min="@Model.HomNay" value="@doi.NgayChon" required data-auto-submit />
+                    </div>
+                    <noscript><button type="submit" class="clinic-patient-btn clinic-patient-btn--soft">Xem khung giờ</button></noscript>
+                </form>
+
+                @if (!string.IsNullOrEmpty(doi.Loi))
+                {
+                    <p class="clinic-patient-modal-error">@doi.Loi</p>
+                }
+
+                <form asp-action="DoiLichHen" method="post" class="clinic-patient-form clinic-patient-form--single">
+                    <input type="hidden" name="MaLichHen" value="@doi.MaLichHen" />
+                    <input type="hidden" name="MaBacSiMoi" value="@doi.MaBacSiChon" />
+                    <input type="hidden" name="NgayDoi" value="@doi.NgayChon" />
+                    <div class="clinic-patient-field">
+                        <label>Chọn khung giờ còn trống</label>
+                        <div class="clinic-patient-slots">
+                            @if (string.IsNullOrEmpty(doi.NgayChon))
+                            {
+                                <p class="clinic-patient-slots-hint">Vui lòng chọn ngày khám.</p>
+                            }
+                            else if (!doi.KhungGios.Any())
+                            {
+                                <p class="clinic-patient-slots-hint">Không còn khung giờ trống trong ngày này. Vui lòng chọn ngày hoặc bác sĩ khác.</p>
+                            }
+                            @foreach (var slot in doi.KhungGios)
+                            {
+                                <label class="clinic-patient-slot">
+                                    <input type="radio" name="MaKhungGioMoi" value="@slot.Id" required />
+                                    <span>@slot.Gio @slot.Buoi</span>
+                                </label>
+                            }
+                        </div>
+                    </div>
+                    <div class="clinic-patient-note">
+                        <span class="material-symbols-outlined" aria-hidden="true">info</span>
+                        <span>Dịch vụ: <strong>@doi.TenDichVu</strong> được giữ nguyên • Bác sĩ khám: <strong>@doi.TenBacSi</strong>.</span>
+                    </div>
+                    <div class="clinic-patient-modal-actions">
+                        <a asp-action="Index" class="clinic-patient-btn clinic-patient-btn--soft">Đóng</a>
+                        <button type="submit" class="clinic-patient-btn clinic-patient-btn--primary" disabled="@(!doi.KhungGios.Any())">Xác nhận đổi lịch</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    }
+
+    <!-- F. Modal hủy lịch -->
+    <div class="clinic-patient-overlay" id="clinicPatientCancelModal" hidden>
+        <form asp-action="HuyLichHen" method="post" class="clinic-patient-modal clinic-patient-modal--narrow" role="dialog" aria-modal="true" aria-labelledby="clinicPatientCancelTitle">
+            <input type="hidden" name="MaLichHen" id="clinicPatientCancelId" value="" />
+            <div class="clinic-patient-modal-head">
+                <div class="clinic-patient-modal-icon clinic-patient-modal-icon--danger"><span class="material-symbols-outlined" aria-hidden="true">warning</span></div>
+                <div class="clinic-patient-modal-heading">
+                    <h3 id="clinicPatientCancelTitle">Xác nhận hủy lịch hẹn?</h3>
+                    <p>Mã lịch hẹn: <span id="clinicPatientCancelCode"></span></p>
+                </div>
+            </div>
+
+            <p class="clinic-patient-modal-text">
+                Bạn sắp hủy buổi khám <strong id="clinicPatientCancelService"></strong>
+                với <strong id="clinicPatientCancelDoctor"></strong>
+                vào <strong id="clinicPatientCancelTime"></strong>.
+            </p>
+
+            <div class="clinic-patient-form clinic-patient-form--single">
+                <div class="clinic-patient-field">
+                    <label for="cpLyDoHuy">Lý do hủy</label>
+                    <select id="cpLyDoHuy" name="LyDoHuy">
+                        <option>Tôi bận việc đột xuất</option>
+                        <option>Sức khỏe đã cải thiện ổn định</option>
+                        <option>Muốn chuyển sang chi nhánh khác</option>
+                        <option>Lý do cá nhân khác</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="clinic-patient-modal-actions">
+                <button type="button" class="clinic-patient-btn clinic-patient-btn--soft" data-close>Giữ lại lịch</button>
+                <button type="submit" class="clinic-patient-btn clinic-patient-btn--danger">Xác nhận hủy</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- G. Toast: nội dung do controller gửi qua TempData -->
+    @if (!string.IsNullOrEmpty(Model.ThongBao) || !string.IsNullOrEmpty(Model.ThongBaoLoi))
+    {
+        bool laLoi = string.IsNullOrEmpty(Model.ThongBao);
+        <div class="clinic-patient-toast @(laLoi ? "is-error" : "")" id="clinicPatientToast" role="status" aria-live="polite">
+            <span class="material-symbols-outlined" aria-hidden="true">@(laLoi ? "error" : "check_circle")</span>
+            <span>@(laLoi ? Model.ThongBaoLoi : Model.ThongBao)</span>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script src="~/js/benhnhan-quanlylichhen.js" asp-append-version="true"></script>
+}

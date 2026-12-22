@@ -1,0 +1,327 @@
+﻿@model IEnumerable<BacSi>
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/home.css" asp-append-version="true" />
+}
+
+
+@{
+    ViewData["Title"] = "Trang Chủ - Phòng Khám Da Liễu Chuẩn Y Khoa";
+    var hotline = Configuration["ClinicInfo:Hotline"] ?? "19006868";
+    var hotlineDisplay = Configuration["ClinicInfo:HotlineDisplay"] ?? "1900 6868";
+    List<DichVu> services = (List<DichVu>)ViewBag.Services;
+}
+
+<div class="clinic-home">
+    <div class="flex flex-col w-full">
+        @if (TempData["BookingSuccess"] is string bookingSuccess)
+        {
+            <div class="px-margin">
+                <div class="clinic-home-alert">@bookingSuccess</div>
+            </div>
+        }
+
+
+        <!--Hero Banner-->
+        <section class="relative w-full bg-surface-container-lowest overflow-hidden py-16 px-margin">
+            <div class="absolute -right-20 -top-20 w-96 h-96 rounded-full bg-primary-fixed/25 blur-3xl pointer-events-none" style="position: absolute; right: -5rem; top: -5rem; width: 24rem; height: 24rem; pointer-events: none;"></div>
+            <div class="absolute left-1/4 bottom-0 w-80 h-80 rounded-full bg-surface-container/50 blur-2xl pointer-events-none" style="position: absolute; left: 25%; bottom: 0; width: 20rem; height: 20rem; pointer-events: none;"></div>
+
+            <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10" style="position: relative; z-index: 10;">
+                <!--Tiêu đề& Tìm kiếm -->
+                <div class="lg:col-span-7 flex flex-col gap-6" style="display: flex; flex-direction: column;">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container text-primary font-label-sm text-label-sm w-fit" style="display: inline-flex; align-items: center;">
+                        <span class="w-2 h-2 rounded-full bg-primary animate-pulse" style="width: 8px; height: 8px; display: inline-block;"></span>
+                        <span>CHUẨN Y KHOA QUỐC TẾ • BÁC SĨ CK1 &amp; CK2 TRỰC TIẾP KHÁM</span>
+                    </div>
+
+                    <h1 class="font-display-lg text-display-lg text-on-surface tracking-tight leading-tight" style="margin: 0;">
+                        Điều Trị &amp; Thẩm Mỹ Da Liễu <span class="text-primary underline decoration-primary-fixed decoration-4 underline-offset-8">Chuẩn Y Khoa</span>
+                    </h1>
+
+                    <p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl leading-relaxed" style="margin: 0;">
+                        Phác đồ cá nhân hóa dựa trên phân tích da vi điểm 3D Visia Gen-8. Minh bạch chi phí, an toàn tuyệt đối và hiệu quả bền vững.
+                    </p>
+
+
+                    <!-- Quick Trust Indicators gọn gàng -->
+                    <div class="flex flex-wrap items-center gap-6 pt-2 text-on-surface-variant font-label-md text-label-md" style="display: flex; flex-wrap: wrap;">
+                        <span class="flex items-center gap-1.5" style="display: inline-flex; align-items: center;">
+                            <span class="material-symbols-outlined text-primary text-[18px]" style="font-size: 18px;">verified</span>15+ Bác sĩ đầu ngành
+                        </span>
+                        <span class="flex items-center gap-1.5" style="display: inline-flex; align-items: center;">
+                            <span class="material-symbols-outlined text-primary text-[18px]" style="font-size: 18px;">shield_check</span>100% Thiết bị chuẩn FDA
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Right Column: Visual gọn gàng, thanh lịch -->
+                <div class="lg:col-span-5 relative" style="position: relative;">
+                    <div class="clinic-hero-visual rounded-3xl overflow-hidden shadow-lg border border-outline-variant/30" style="border-width: 1px; border-style: solid;">
+                        <div class="clinic-hero-visual-art">
+                            <span class="material-symbols-outlined">spa</span>
+                        </div>
+
+                        <!-- Floating Card: Visia 3D -->
+                        <div class="absolute bottom-4 left-4 right-4 bg-surface-container-lowest/95 backdrop-blur-md px-4 py-3 rounded-2xl shadow-md flex items-center justify-between"
+                             style="position: absolute; bottom: 1rem; left: 1rem; right: 1rem; background-color: rgba(255, 255, 255, 0.95); display: flex; align-items: center; justify-content: space-between;">
+                            <div class="flex items-center gap-3" style="display: flex; align-items: center;">
+                                <span class="p-2 rounded-xl bg-primary-fixed text-primary" style="padding: 0.5rem; display: inline-flex; align-items: center; justify-content: center;">
+                                    <span class="material-symbols-outlined text-[20px]" style="font-size: 20px;">biotech</span>
+                                </span>
+                                <div>
+                                    <p class="font-label-md font-bold text-on-surface leading-tight" style="margin: 0;">Soi da vi điểm 3D Visia</p>
+                                    <p class="font-body-sm text-[11px] text-on-surface-variant" style="margin: 0; font-size: 11px;">Phân tích chính xác 8 tầng biểu bì</p>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm font-semibold text-[11px]" style="font-size: 11px;">
+                                FDA 2026
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Danh mục dịch vụ: Trình bày dạng Grid 3 dịch vụ tiêu biểu nhất, thoáng mắt -->
+        <section class="w-full bg-surface py-20 px-margin" id="danh-muc-dich-vu">
+            <div class="max-w-7xl mx-auto flex flex-col gap-10" style="display: flex; flex-direction: column;">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4" style="display: flex;">
+                    <div class="space-y-2" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <span class="px-3 py-1 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm inline-block w-fit">
+                            BẢNG GIÁ NIÊM YẾT MINH BẠCH
+                        </span>
+                        <h2 class="font-headline-lg text-headline-lg text-on-surface" style="margin: 0;">
+                            Dịch Vụ Da Liễu Tiêu Biểu
+                        </h2>
+                        <p class="font-body-md text-body-md text-on-surface-variant" style="margin: 0;">
+                            Chi phí công khai trọn gói, bao gồm thăm khám 1:1 cùng Bác sĩ Chuyên khoa.
+                        </p>
+                    </div>
+                    <a class="inline-flex items-center gap-1.5 text-primary hover:text-primary-container font-label-lg text-label-lg font-bold transition-colors self-start md:self-end"
+                       style="text-decoration: none; display: inline-flex; align-items: center;"
+                       href="#booking-section">
+                        <span>Xem tất cả bảng giá</span>
+                        <span class="material-symbols-outlined text-[18px]" style="font-size: 18px;">arrow_forward</span>
+                    </a>
+                </div>
+
+                <!-- 3 Dịch vụ tiêu biểu -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    @foreach (DichVu dv in services)
+                    {
+                        <div class="bg-surface-container-lowest rounded-2xl p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between border border-outline-variant/30 group clinic-service-card"
+                             style="padding: 1.5rem; border-width: 1px; border-style: solid; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box;">
+                            <div class="space-y-4" style="display: flex; flex-direction: column; gap: 1rem;">
+                                <div class="clinic-service-text-block" style="padding: 5px; box-sizing: border-box;">
+                                    <h3 class="font-headline-sm text-base text-on-surface group-hover:text-primary transition-colors font-bold" style="margin: 0;">
+                                        @dv.TenDichVu
+                                    </h3>
+                                    <p class="font-body-sm text-body-sm text-on-surface-variant mt-2 line-clamp-2" style="margin-top: 0.5rem; margin-bottom: 0;">
+                                        @dv.MoTa
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="pt-5 mt-5 border-t border-surface-container flex items-center justify-between"
+                                 style="border-top-width: 1px; border-top-style: solid; padding-top: 1.25rem; margin-top: 1.25rem; display: flex; align-items: center; justify-content: space-between;">
+                                <div>
+                                    <span class="font-label-sm text-[11px] text-outline block" style="display: block; font-size: 11px;">Chi phí</span>
+                                    <span class="font-headline-sm text-lg text-primary font-bold">@string.Format("{0:N0}đ", dv.GiaKham)</span>
+                                </div>
+                                <a asp-controller="LichHen"
+                                   asp-action="DatLich"
+                                   asp-route-maDichVu="@dv.Id"
+                                   class="px-3.5 py-2 rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md transition-colors"
+                                   style="text-decoration: none; padding: 0.5rem 0.875rem;">
+                                    Đặt lịch
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Đội ngũ bác sĩ: 3 Bác sĩ chuyên khoa tiêu biểu, thẻ gọn gàng tinh tế -->
+        <section class="w-full bg-surface-container-low py-20 px-margin">
+            <div class="max-w-7xl mx-auto flex flex-col gap-10" style="display: flex; flex-direction: column;">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4" style="display: flex;">
+                    <div class="space-y-2" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <span class="px-3 py-1 rounded-full bg-surface-container text-primary font-label-sm text-label-sm inline-block w-fit">
+                            ĐỘI NGŨ CHUYÊN GIA ĐẦU NGÀNH
+                        </span>
+                        <h2 class="font-headline-lg text-headline-lg text-on-surface" style="margin: 0;">
+                            Bác Sĩ Chuyên Khoa Tiêu Biểu
+                        </h2>
+                        <p class="font-body-md text-body-md text-on-surface-variant" style="margin: 0;">
+                            100% Bác sĩ Da liễu CKI &amp; CKII trực tiếp thăm khám và theo dõi suốt liệu trình.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 text-primary font-label-md text-label-md" style="display: flex; align-items: center;">
+                        <span class="material-symbols-outlined text-[18px]" style="font-size: 18px;">verified</span>
+                        <span>Có chứng chỉ hành nghề BYT</span>
+                    </div>
+                </div>
+
+                <!-- 3 Bác sĩ tiêu biểu -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    @foreach (BacSi bs in Model)
+                    {
+                        <div class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all border border-outline-variant/30 flex flex-col justify-between"
+                             style="border-width: 1px; border-style: solid; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;">
+                            <div>
+                                <div class="relative w-full h-56 bg-surface-container" style="position: relative; width: 100%; height: 14rem;">
+                                    @if (string.IsNullOrEmpty(bs.AnhDaiDien))
+                                    {
+                                        <img alt="@bs.HoTen"
+                                             class="w-full h-full object-cover"
+                                             style="width: 100%; height: 100%; object-fit: cover; object-position: center 20%;"
+                                             src="/img/default_img_doctor.png" />
+                                    }
+                                    else
+                                    {
+                                        <img alt="@bs.HoTen"
+                                             class="w-full h-full object-cover"
+                                             style="width: 100%; height: 100%; object-fit: cover; object-position: center 20%;"
+                                             src="@bs.AnhDaiDien" />
+                                    }
+                                    <span class="absolute top-3 left-3 bg-surface-container-lowest/90 backdrop-blur-md px-2.5 py-1 rounded-full font-label-sm text-label-sm text-primary font-bold"
+                                          style="position: absolute; top: 0.75rem; left: 0.75rem; background-color: rgba(255, 255, 255, 0.9);">
+                                        @bs.SoNamKinhNghiem năm kinh nghiệm
+                                    </span>
+                                </div>
+
+                                <div class="p-6 space-y-2" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                                    <h3 class="font-headline-sm text-headline-sm text-on-surface" style="margin: 0;">
+                                        @bs.HocVi + @bs.HoTen
+                                    </h3>
+                                    <p class="font-label-md text-label-md text-primary font-semibold" style="margin: 0;">
+                                        @string.Join(", ", bs.BacSiDichVus.Select(dv => dv.MaDichVuNavigation.TenDichVu))
+                                    </p>
+                                    <p class="font-body-sm text-body-sm text-on-surface-variant pt-1 leading-relaxed" style="margin: 0; padding-top: 0.25rem;">
+                                        @bs.GioiThieu
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="p-6 pt-0" style="padding: 1.5rem; padding-top: 0;">
+                                @{
+                                    var firstServiceId = bs.BacSiDichVus.Select(x => x.MaDichVu).FirstOrDefault();
+                                }
+                                @if (firstServiceId > 0)
+                                {
+                                    <a asp-controller="LichHen"
+                                       asp-action="DatLich"
+                                       asp-route-maDichVu="@firstServiceId"
+                                       asp-route-maBacSi="@bs.Id"
+                                       class="w-full py-2.5 rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-semibold transition-colors flex items-center justify-center gap-1.5"
+                                       style="width: 100%; text-decoration: none; padding: 0.625rem 1rem; display: flex; align-items: center; justify-content: center;">
+                                        <span class="material-symbols-outlined text-[18px]" style="font-size: 18px;">calendar_month</span>
+                                        <span>Đặt lịch khám</span>
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Quy trình 4 bước chuẩn y khoa -->
+        <section class="w-full bg-surface-container-lowest py-20 px-margin">
+            <div class="max-w-7xl mx-auto flex flex-col gap-10" style="display: flex; flex-direction: column;">
+                <div class="text-center max-w-2xl mx-auto space-y-2" style="text-align: center; display: flex; flex-direction: column; gap: 0.5rem;">
+                    <span class="px-3 py-1 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm w-fit mx-auto">
+                        TIÊU CHUẨN AN TOÀN VÔ TRÙNG
+                    </span>
+                    <h2 class="font-headline-lg text-headline-lg text-on-surface" style="margin: 0;">
+                        Quy Trình 4 Bước Chuẩn Y Khoa
+                    </h2>
+                    <p class="font-body-md text-body-md text-on-surface-variant" style="margin: 0;">
+                        Minh bạch, an toàn và đồng hành xuyên suốt phác đồ điều trị.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-surface rounded-2xl p-6 border border-outline-variant/30 flex flex-col gap-3"
+                         style="border-width: 1px; border-style: solid; padding: 1.5rem; display: flex; flex-direction: column;">
+                        <span class="font-headline-lg text-headline-lg font-bold text-primary/40" style="color: rgba(0, 104, 95, 0.4); margin: 0;">01</span>
+                        <h4 class="font-label-lg text-label-lg font-bold text-on-surface" style="margin: 0;">Soi da vi điểm 3D</h4>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant" style="margin: 0;">
+                            Chẩn đoán tầng sâu bằng máy Visia và khám 1:1 với bác sĩ.
+                        </p>
+                    </div>
+
+                    <div class="bg-surface rounded-2xl p-6 border border-outline-variant/30 flex flex-col gap-3"
+                         style="border-width: 1px; border-style: solid; padding: 1.5rem; display: flex; flex-direction: column;">
+                        <span class="font-headline-lg text-headline-lg font-bold text-primary/40" style="color: rgba(0, 104, 95, 0.4); margin: 0;">02</span>
+                        <h4 class="font-label-lg text-label-lg font-bold text-on-surface" style="margin: 0;">Lập phác đồ cá nhân</h4>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant" style="margin: 0;">
+                            Liệu trình riêng biệt với cam kết thời gian cải thiện rõ ràng.
+                        </p>
+                    </div>
+
+                    <div class="bg-surface rounded-2xl p-6 border border-outline-variant/30 flex flex-col gap-3"
+                         style="border-width: 1px; border-style: solid; padding: 1.5rem; display: flex; flex-direction: column;">
+                        <span class="font-headline-lg text-headline-lg font-bold text-primary/40" style="color: rgba(0, 104, 95, 0.4); margin: 0;">03</span>
+                        <h4 class="font-label-lg text-label-lg font-bold text-on-surface" style="margin: 0;">Trị liệu vô khuẩn</h4>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant" style="margin: 0;">
+                            Thực hiện tại phòng thủ thuật vô trùng với dụng cụ đóng gói riêng.
+                        </p>
+                    </div>
+
+                    <div class="bg-surface rounded-2xl p-6 border border-outline-variant/30 flex flex-col gap-3"
+                         style="border-width: 1px; border-style: solid; padding: 1.5rem; display: flex; flex-direction: column;">
+                        <span class="font-headline-lg text-headline-lg font-bold text-primary/40" style="color: rgba(0, 104, 95, 0.4); margin: 0;">04</span>
+                        <h4 class="font-label-lg text-label-lg font-bold text-on-surface" style="margin: 0;">Theo dõi &amp; Tái khám</h4>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant" style="margin: 0;">
+                            Đội ngũ y tế nhắc lịch và bác sĩ tái khám đánh giá định kỳ.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Hỗ trợ & Liên hệ trực tiếp tinh gọn -->
+
+        <section class="w-full bg-surface-container-lowest py-16 px-margin" id="booking-section">
+            <div class="max-w-7xl mx-auto rounded-3xl bg-surface-container-low p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8 border border-outline-variant/30"
+                 style="border-width: 1px; border-style: solid; display: flex;">
+
+                <div class="space-y-3 max-w-xl" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                    <span class="font-label-sm text-label-sm px-3 py-1 rounded bg-primary text-on-primary font-bold uppercase tracking-wider inline-block w-fit">
+                        CAM KẾT CHẤT LƯỢNG Y TẾ
+                    </span>
+
+                    <h3 class="font-headline-lg text-headline-lg text-on-surface" style="margin: 0;">
+                        Đồng Hành Chăm Sóc Làn Da Của Bạn
+                    </h3>
+
+                    <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed" style="margin: 0;">
+                        Hỗ trợ đặt hẹn nhanh chóng, kết nối hồ sơ bệnh án điện tử EHR và tư vấn trực tiếp cùng chuyên gia da liễu.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3"
+                     style="display: flex; width: auto; flex-shrink: 0; margin-left: auto;">
+
+                    <a class="px-4 py-2.5 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-primary-container transition-all flex items-center justify-center gap-2"
+                       style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; width: fit-content; padding: 0.625rem 1rem; white-space: nowrap;"
+                       href="tel:@hotline">
+
+                        <span class="material-symbols-outlined text-[20px]" style="font-size: 20px;">
+                            headset_mic
+                        </span>
+
+                        <span>Hotline: @hotlineDisplay</span>
+                    </a>
+                </div>
+
+            </div>
+        </section>
+
+
+    </div>
+</div>

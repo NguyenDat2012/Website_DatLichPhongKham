@@ -1,0 +1,177 @@
+﻿@model DichVuPageViewModel
+@using Microsoft.Extensions.Options
+@inject IOptions<ClinicInfoOptions> ClinicInfo
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/dichvu.css" asp-append-version="true" />
+}
+
+
+@{
+    ViewData["Title"] = "Danh sách dịch vụ";
+    ClinicInfoOptions clinic = ClinicInfo.Value;
+    string tenThuongHieu = $"{clinic.BrandName} {clinic.BrandSub}".Trim();
+    bool dangLoc = !string.IsNullOrEmpty(Model.LoaiDangChon);
+}
+
+<div class="clinic-service">
+
+    <!-- Tiêu đề trang + thanh tìm kiếm / sắp xếp + bộ lọc loại dịch vụ -->
+    <section class="clinic-service-hero">
+        <div class="clinic-service-hero-head">
+            <div class="clinic-service-hero-text">
+                <div class="clinic-service-badge">
+                    <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+                    <span>Bảng Giá Niêm Yết Minh Bạch • Tiêu Chuẩn Y Khoa Quốc Tế</span>
+                </div>
+                <h1 class="clinic-service-title">Danh Sách Dịch Vụ Da Liễu &amp; Thẩm Mỹ Y Khoa</h1>
+                <p class="clinic-service-lead">
+                    100% phác đồ điều trị được chỉ định và theo dõi trực tiếp bởi Bác sĩ CKII. Chi phí niêm yết công khai, bảo hành kết quả lâm sàng và tích hợp kiểm tra cấu trúc da 3D chuyên sâu đa tầng.
+                </p>
+            </div>
+        </div>
+
+        <div class="clinic-service-toolbar">
+            <div class="clinic-service-search">
+                <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                <input type="search"
+                       id="clinicServiceSearch"
+                       placeholder="Tìm kiếm dịch vụ da liễu, công nghệ điều trị, laser..."
+                       aria-label="Tìm kiếm dịch vụ"
+                       autocomplete="off" />
+            </div>
+
+            <div class="clinic-service-controls">
+                <div class="clinic-service-counter" aria-live="polite">
+                    Hiển thị: <strong id="clinicServiceCount">@Model.DichVus.Count</strong> dịch vụ
+                </div>
+
+                <div class="clinic-service-sort">
+                    <span class="material-symbols-outlined" aria-hidden="true">sort</span>
+                    <label for="clinicServiceSort">Sắp xếp:</label>
+                    <select id="clinicServiceSort">
+                        <option value="default">Mặc định</option>
+                        <option value="price-asc">Chi phí: Thấp đến cao</option>
+                        <option value="price-desc">Chi phí: Cao đến thấp</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <nav class="clinic-service-tabs" aria-label="Lọc dịch vụ theo loại">
+            <a asp-controller="DichVu" asp-action="Index" asp-fragment="danh-sach-dich-vu"
+               class="@(dangLoc ? "clinic-service-tab" : "clinic-service-tab clinic-service-tab--active")"
+               aria-current="@(dangLoc ? null : "true")">Tất cả dịch vụ (@Model.TongSoDichVu)</a>
+
+            @foreach (LoaiDichVuItem loai in Model.DanhSachLoai)
+            {
+                bool dangChon = string.Equals(loai.Ten, Model.LoaiDangChon, StringComparison.OrdinalIgnoreCase);
+                <a asp-controller="DichVu" asp-action="Index" asp-route-loai="@loai.Ten" asp-fragment="danh-sach-dich-vu"
+                   class="@(dangChon ? "clinic-service-tab clinic-service-tab--active" : "clinic-service-tab")"
+                   aria-current="@(dangChon ? "true" : null)">@loai.Ten (@loai.SoLuong)</a>
+            }
+        </nav>
+    </section>
+
+    <!-- Danh sách dịch vụ -->
+    <section class="clinic-service-list-section" id="danh-sach-dich-vu">
+        @if (Model.DichVus.Count == 0)
+        {
+            <div class="clinic-service-empty">
+                <span class="material-symbols-outlined" aria-hidden="true">search_off</span>
+                @if (dangLoc)
+                {
+                    <h2>Chưa có dịch vụ thuộc loại “@Model.LoaiDangChon”</h2>
+                    <p>Vui lòng chọn loại dịch vụ khác hoặc xem toàn bộ dịch vụ của phòng khám.</p>
+                    <a asp-controller="DichVu" asp-action="Index" class="clinic-service-empty-link">Xem tất cả dịch vụ</a>
+                }
+                else
+                {
+                    <h2>Hiện chưa có dịch vụ nào đang hoạt động</h2>
+                    <p>Vui lòng quay lại sau hoặc liên hệ phòng khám để được hỗ trợ.</p>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="clinic-service-grid" id="clinicServiceGrid">
+                @for (int i = 0; i < Model.DichVus.Count; i++)
+                {
+                    DichVuItem dv = Model.DichVus[i];
+                    <article class="clinic-service-card"
+                             data-index="@i"
+                             data-name="@dv.TenDichVu"
+                             data-desc="@dv.MoTa"
+                             data-price="@dv.GiaSapXep">
+                        <div class="clinic-service-card-body">
+                            <div class="clinic-service-card-icon" aria-hidden="true">
+                                <span class="material-symbols-outlined">medical_services</span>
+                            </div>
+                            <div>
+                                <h3 class="clinic-service-card-title">@dv.TenDichVu</h3>
+                                <p class="clinic-service-card-desc" title="@dv.MoTa">@dv.MoTa</p>
+                            </div>
+                        </div>
+
+                        <div class="clinic-service-card-footer">
+                            <div>
+                                <span class="clinic-service-price-label">Chi phí</span>
+                                <span class="clinic-service-price">@(dv.GiaHienThi)đ</span>
+                            </div>
+                            <a asp-controller="LichHen" asp-action="DatLich" asp-route-maDichVu="@dv.Id"
+                               class="clinic-service-book-btn">Đặt lịch</a>
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <!-- Hiện khi tìm kiếm không có kết quả -->
+            <div class="clinic-service-empty" id="clinicServiceNoResult" hidden>
+                <span class="material-symbols-outlined" aria-hidden="true">search_off</span>
+                <h2>Không tìm thấy dịch vụ phù hợp</h2>
+                <p>Hãy thử từ khóa khác hoặc xóa nội dung tìm kiếm.</p>
+            </div>
+        }
+    </section>
+
+    <!-- Cam kết chất lượng -->
+    <section class="clinic-service-assurance">
+        <div class="clinic-service-assurance-inner">
+            <div class="clinic-service-assurance-head">
+                <span class="clinic-service-assurance-kicker">Bảo chứng lâm sàng</span>
+                <h2>Cam Kết Chất Lượng Y Khoa 4 Điểm</h2>
+                <p>
+                    Mỗi ca điều trị da liễu tại @tenThuongHieu tuân thủ nghiêm ngặt theo khuyến cáo y khoa thế giới và quy chuẩn an toàn Bộ Y Tế.
+                </p>
+            </div>
+
+            <div class="clinic-service-assurance-grid">
+                <div class="clinic-service-assurance-item">
+                    <div class="clinic-service-assurance-icon"><span class="material-symbols-outlined" aria-hidden="true">medical_services</span></div>
+                    <h4>100% Bác Sĩ CKI &amp; CKII</h4>
+                    <p>Thăm khám, lập phác đồ và trực tiếp cầm tay can thiệp công nghệ cao, tuyệt đối không giao khoán cho kỹ thuật viên.</p>
+                </div>
+                <div class="clinic-service-assurance-item">
+                    <div class="clinic-service-assurance-icon"><span class="material-symbols-outlined" aria-hidden="true">inventory_2</span></div>
+                    <h4>Dược Mỹ Phẩm Chính Hãng</h4>
+                    <p>Nhập khẩu chính ngạch từ Pháp, Thụy Sĩ, Hoa Kỳ có đầy đủ tem chống hàng giả và kiểm định cấp phép của Cục Quản Lý Dược.</p>
+                </div>
+                <div class="clinic-service-assurance-item">
+                    <div class="clinic-service-assurance-icon"><span class="material-symbols-outlined" aria-hidden="true">clean_hands</span></div>
+                    <h4>Vô Trùng Khép Kín 1 Chiều</h4>
+                    <p>Phòng thủ thuật áp lực dương, tiệt trùng dụng cụ hấp sấy nhiệt độ cao Class B ngăn ngừa hoàn toàn nguy cơ lây nhiễm chéo.</p>
+                </div>
+                <div class="clinic-service-assurance-item">
+                    <div class="clinic-service-assurance-icon"><span class="material-symbols-outlined" aria-hidden="true">receipt_long</span></div>
+                    <h4>Minh Bạch Chi Phí</h4>
+                    <p>Toàn bộ chi phí được thông báo trước khi làm. Tuyệt đối không phát sinh phụ phí thuốc tê, vật tư tiêu hao hay dụng cụ bổ sung.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/clinic-service.js" asp-append-version="true"></script>
+}
+

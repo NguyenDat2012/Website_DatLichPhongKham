@@ -1,0 +1,993 @@
+/* Trang hồ sơ & lịch hẹn của bệnh nhân (BenhNhan/Index). Mọi class đều có tiền tố clinic-patient-. */
+
+.clinic-patient {
+    --cp-primary: var(--clinic-primary, #00685f);
+    --cp-primary-light: var(--clinic-primary-light, rgba(0, 104, 95, 0.1));
+    --cp-surface: #ffffff;
+    --cp-bg: #f8f9ff;
+    --cp-container: #e5eeff;
+    --cp-container-low: #eff4ff;
+    --cp-container-high: #dce9ff;
+    --cp-text: #0b1c30;
+    --cp-text-variant: #3d4947;
+    --cp-outline: #6d7a77;
+    --cp-outline-variant: #bcc9c6;
+    --cp-ok: #00685d;
+    --cp-error: #ba1a1a;
+    --cp-error-container: #ffdad6;
+    --cp-on-error-container: #93000a;
+    --cp-inverse: #213145;
+    --cp-inverse-text: #eaf1ff;
+    width: 100%;
+    padding: 1rem 1rem 3rem;
+    background-color: var(--cp-bg);
+    font-family: var(--clinic-font-family, 'Manrope', -apple-system, "Segoe UI", Roboto, sans-serif);
+    color: var(--cp-text);
+    box-sizing: border-box;
+}
+
+    .clinic-patient *,
+    .clinic-patient *::before,
+    .clinic-patient *::after {
+        box-sizing: border-box;
+    }
+
+    .clinic-patient [hidden] {
+        display: none !important;
+    }
+
+    .clinic-patient .material-symbols-outlined {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        line-height: 1;
+        overflow: hidden;
+        flex-shrink: 0;
+        user-select: none;
+    }
+
+.clinic-patient-inner {
+    max-width: 80rem;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+@media (min-width: 768px) {
+    .clinic-patient {
+        padding-left: 2rem;
+        padding-right: 2rem;
+    }
+}
+
+/* ---------- Nút ---------- */
+.clinic-patient-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, opacity 0.15s, box-shadow 0.15s;
+}
+
+    .clinic-patient-btn .material-symbols-outlined {
+        font-size: 17px;
+    }
+
+    .clinic-patient-btn:focus-visible,
+    .clinic-patient-tab:focus-visible,
+    .clinic-patient-slot:focus-visible,
+    .clinic-patient-modal-close:focus-visible {
+        outline: 2px solid var(--cp-primary);
+        outline-offset: 2px;
+    }
+
+    .clinic-patient-btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+.clinic-patient-btn--primary {
+    background-color: var(--cp-primary);
+    color: #ffffff;
+    box-shadow: 0 1px 2px rgba(11, 28, 48, 0.12);
+}
+
+    .clinic-patient-btn--primary:hover:not(:disabled) {
+        background-color: #00574f;
+        color: #ffffff;
+    }
+
+.clinic-patient-btn--ghost {
+    background-color: var(--cp-container);
+    color: var(--cp-text);
+}
+
+    .clinic-patient-btn--ghost:hover:not(:disabled) {
+        background-color: var(--cp-error-container);
+        color: var(--cp-on-error-container);
+    }
+
+.clinic-patient-btn--soft {
+    background-color: var(--cp-container);
+    color: var(--cp-text);
+}
+
+    .clinic-patient-btn--soft:hover:not(:disabled) {
+        background-color: var(--cp-container-high);
+    }
+
+.clinic-patient-btn--outline {
+    background-color: var(--cp-container-low);
+    border-color: var(--cp-container-high);
+    color: var(--cp-text);
+    font-size: 14px;
+    border-radius: 0.75rem;
+}
+
+    .clinic-patient-btn--outline:hover:not(:disabled) {
+        background-color: var(--cp-container);
+    }
+
+    .clinic-patient-btn--outline .material-symbols-outlined {
+        color: var(--cp-primary);
+        font-size: 18px;
+    }
+
+.clinic-patient-btn--danger {
+    background-color: var(--cp-error);
+    color: #ffffff;
+}
+
+    .clinic-patient-btn--danger:hover:not(:disabled) {
+        opacity: 0.9;
+    }
+
+/* ---------- A. Thông tin bệnh nhân ---------- */
+.clinic-patient-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.5rem;
+    background-color: var(--cp-surface);
+    border: 1px solid var(--cp-container);
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px rgba(11, 28, 48, 0.06);
+}
+
+@media (min-width: 640px) {
+    .clinic-patient-profile {
+        flex-direction: row;
+        align-items: center;
+    }
+}
+
+.clinic-patient-profile-main {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+}
+
+
+.clinic-patient-profile-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.clinic-patient-profile-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.clinic-patient-name {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 700;
+    color: var(--cp-text);
+    overflow-wrap: anywhere;
+}
+
+.clinic-patient-code {
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    background-color: var(--cp-primary-light);
+    color: var(--cp-primary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.clinic-patient-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    color: var(--cp-text-variant);
+    font-size: 14px;
+}
+
+.clinic-patient-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+    .clinic-patient-meta-item .material-symbols-outlined {
+        font-size: 16px;
+        color: var(--cp-primary);
+    }
+
+/* ---------- B. Tab ---------- */
+.clinic-patient-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0.375rem;
+    background-color: var(--cp-surface);
+    border: 1px solid var(--cp-container);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px rgba(11, 28, 48, 0.06);
+}
+
+.clinic-patient-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--cp-text-variant);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+    .clinic-patient-tab .material-symbols-outlined {
+        font-size: 18px;
+    }
+
+    .clinic-patient-tab:hover {
+        background-color: var(--cp-container-low);
+    }
+
+    .clinic-patient-tab.is-active {
+        background-color: var(--cp-primary);
+        color: #ffffff;
+        box-shadow: 0 1px 2px rgba(11, 28, 48, 0.12);
+    }
+
+.clinic-patient-tab-count {
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    background-color: var(--cp-container);
+    color: var(--cp-text);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.clinic-patient-tab.is-active .clinic-patient-tab-count {
+    background-color: #ffffff;
+    color: var(--cp-primary);
+}
+
+.clinic-patient-pane {
+    display: none;
+}
+
+    .clinic-patient-pane.is-active {
+        display: block;
+    }
+
+/* ---------- C. Thẻ lịch khám ---------- */
+.clinic-patient-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    align-items: start;
+}
+
+@media (min-width: 1024px) {
+    .clinic-patient-grid {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+}
+
+.clinic-patient-col-main,
+.clinic-patient-col-side {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.clinic-patient-card {
+    padding: 1rem;
+    background-color: var(--cp-surface);
+    border: 1px solid rgba(188, 201, 198, 0.4);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px rgba(11, 28, 48, 0.06);
+    transition: box-shadow 0.2s;
+}
+
+    .clinic-patient-card:hover {
+        box-shadow: 0 4px 12px rgba(11, 28, 48, 0.08);
+    }
+
+@media (min-width: 640px) {
+    .clinic-patient-card {
+        padding: 1.5rem;
+    }
+}
+
+.clinic-patient-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(188, 201, 198, 0.3);
+}
+
+.clinic-patient-card-code {
+    font-size: 12px;
+    color: var(--cp-outline);
+    font-weight: 600;
+}
+
+.clinic-patient-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+    .clinic-patient-status .material-symbols-outlined {
+        font-size: 15px;
+    }
+
+.clinic-patient-status--ok {
+    background-color: rgba(0, 104, 93, 0.1);
+    color: var(--cp-ok);
+}
+
+.clinic-patient-status--wait {
+    background-color: #fff4d6;
+    color: #7a5600;
+}
+
+.clinic-patient-status--cancel {
+    background-color: var(--cp-error-container);
+    color: var(--cp-on-error-container);
+}
+
+.clinic-patient-status--past {
+    background-color: var(--cp-container);
+    color: var(--cp-text-variant);
+}
+
+.clinic-patient-status--checkin {
+    background-color: rgba(0, 104, 93, 0.12);
+    color: var(--cp-ok);
+}
+
+.clinic-patient-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.clinic-patient-card-title {
+    margin: 0;
+    font-size: 18px;
+    line-height: 26px;
+    font-weight: 700;
+    color: var(--cp-text);
+}
+
+.clinic-patient-card-note {
+    margin: 0.125rem 0 0;
+    font-size: 12px;
+    color: var(--cp-text-variant);
+    overflow-wrap: anywhere;
+}
+
+.clinic-patient-info-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+}
+
+@media (min-width: 640px) {
+    .clinic-patient-info-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.clinic-patient-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    background-color: var(--cp-container-low);
+    min-width: 0;
+}
+
+    .clinic-patient-info .material-symbols-outlined {
+        font-size: 20px;
+        color: var(--cp-primary);
+    }
+
+.clinic-patient-info-main {
+    margin: 0;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 700;
+    color: var(--cp-text);
+    overflow-wrap: anywhere;
+}
+
+.clinic-patient-info-sub {
+    margin: 0;
+    font-size: 11px;
+    color: var(--cp-outline);
+    overflow-wrap: anywhere;
+}
+
+.clinic-patient-doctor {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border: 1px solid rgba(188, 201, 198, 0.3);
+    border-radius: 0.5rem;
+}
+
+.clinic-patient-doctor-avatar {
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: var(--cp-primary-light);
+    color: var(--cp-primary);
+}
+
+    .clinic-patient-doctor-avatar .material-symbols-outlined {
+        font-size: 20px;
+    }
+
+.clinic-patient-doctor-info {
+    min-width: 0;
+}
+
+.clinic-patient-card-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding-top: 0.75rem;
+    margin-top: 0.75rem;
+    border-top: 1px solid rgba(188, 201, 198, 0.3);
+}
+
+/* ---------- Khu vực bên phải ---------- */
+.clinic-patient-side-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem;
+    background-color: var(--cp-surface);
+    border: 1px solid rgba(188, 201, 198, 0.3);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px rgba(11, 28, 48, 0.06);
+}
+
+.clinic-patient-side-card--soft {
+    background-color: var(--cp-container-low);
+    border-color: rgba(188, 201, 198, 0.2);
+    box-shadow: none;
+}
+
+.clinic-patient-side-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--cp-text);
+}
+
+    .clinic-patient-side-title .material-symbols-outlined {
+        font-size: 20px;
+        color: var(--cp-primary);
+    }
+
+.clinic-patient-side-text {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--cp-text-variant);
+    overflow-wrap: anywhere;
+}
+
+    .clinic-patient-side-text a {
+        color: var(--cp-primary);
+        text-decoration: none;
+    }
+
+/* ---------- Trạng thái rỗng ---------- */
+.clinic-patient-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 2.5rem 1rem;
+    text-align: center;
+    background-color: var(--cp-surface);
+    border: 1px dashed var(--cp-outline-variant);
+    border-radius: 0.75rem;
+    color: var(--cp-text-variant);
+}
+
+.clinic-patient-empty--inline {
+    border: 0;
+    padding: 1.5rem 1rem;
+}
+
+.clinic-patient-empty .material-symbols-outlined {
+    font-size: 40px;
+    color: var(--cp-outline);
+}
+
+.clinic-patient-empty p {
+    margin: 0;
+    font-size: 14px;
+}
+
+/* ---------- D. Lịch sử khám ---------- */
+.clinic-patient-history {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    background-color: var(--cp-surface);
+    border: 1px solid rgba(188, 201, 198, 0.3);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px rgba(11, 28, 48, 0.06);
+}
+
+@media (min-width: 640px) {
+    .clinic-patient-history {
+        padding: 1.5rem;
+    }
+}
+
+.clinic-patient-history-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(188, 201, 198, 0.3);
+}
+
+.clinic-patient-history-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.clinic-patient-history-sub,
+.clinic-patient-history-total {
+    margin: 0;
+    font-size: 12px;
+    color: var(--cp-outline);
+}
+
+.clinic-patient-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.clinic-patient-history-row {
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    background-color: var(--cp-container-low);
+    transition: background-color 0.15s;
+}
+
+    .clinic-patient-history-row:hover {
+        background-color: rgba(229, 238, 255, 0.6);
+    }
+
+.clinic-patient-history-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+}
+
+.clinic-patient-history-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.clinic-patient-history-date {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.clinic-patient-history-service {
+    font-size: 12px;
+    color: var(--cp-outline);
+}
+
+.clinic-patient-history-detail {
+    margin: 0;
+    font-size: 12px;
+    color: var(--cp-text-variant);
+    overflow-wrap: anywhere;
+}
+
+/* ---------- F. Modal ---------- */
+.clinic-patient-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1060;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background-color: rgba(33, 49, 69, 0.4);
+    backdrop-filter: blur(4px);
+}
+
+.clinic-patient-modal {
+    width: 100%;
+    max-width: 32rem;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem;
+    background-color: var(--cp-surface);
+    border-radius: 1rem;
+    box-shadow: 0 20px 40px rgba(11, 28, 48, 0.2);
+}
+
+.clinic-patient-modal--narrow {
+    max-width: 28rem;
+}
+
+.clinic-patient-modal--wide {
+    max-width: 36rem;
+}
+
+.clinic-patient-modal-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.clinic-patient-modal-icon {
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: var(--cp-primary-light);
+    color: var(--cp-primary);
+}
+
+    .clinic-patient-modal-icon .material-symbols-outlined {
+        font-size: 22px;
+    }
+
+.clinic-patient-modal-icon--danger {
+    background-color: var(--cp-error-container);
+    color: var(--cp-on-error-container);
+}
+
+.clinic-patient-modal-heading {
+    flex: 1;
+    min-width: 0;
+}
+
+    .clinic-patient-modal-heading h3 {
+        margin: 0;
+        font-size: 18px;
+        line-height: 26px;
+        font-weight: 700;
+    }
+
+    .clinic-patient-modal-heading p {
+        margin: 0;
+        font-size: 12px;
+        color: var(--cp-outline);
+        overflow-wrap: anywhere;
+    }
+
+.clinic-patient-modal-close {
+    flex-shrink: 0;
+    padding: 0.25rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--cp-outline);
+    cursor: pointer;
+    line-height: 0;
+}
+
+    .clinic-patient-modal-close:hover {
+        background-color: var(--cp-container);
+        color: var(--cp-text);
+    }
+
+    .clinic-patient-modal-close .material-symbols-outlined {
+        font-size: 22px;
+    }
+
+.clinic-patient-modal-text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--cp-text-variant);
+}
+
+.clinic-patient-modal-error {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    background-color: var(--cp-error-container);
+    color: var(--cp-on-error-container);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.clinic-patient-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding-top: 0.5rem;
+}
+
+/* ---------- Form ---------- */
+.clinic-patient-form {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+    .clinic-patient-form {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .clinic-patient-form--single {
+        grid-template-columns: 1fr;
+    }
+
+    .clinic-patient-field--full {
+        grid-column: 1 / -1;
+    }
+}
+
+.clinic-patient-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+    .clinic-patient-field label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--cp-text);
+    }
+
+    .clinic-patient-field input,
+    .clinic-patient-field select {
+        width: 100%;
+        padding: 0.625rem;
+        border: 1px solid transparent;
+        border-radius: 0.5rem;
+        background-color: var(--cp-container-low);
+        color: var(--cp-text);
+        font-family: inherit;
+        font-size: 14px;
+    }
+
+        .clinic-patient-field input:focus,
+        .clinic-patient-field select:focus {
+            outline: none;
+            background-color: var(--cp-surface);
+            border-color: var(--cp-primary);
+            box-shadow: 0 0 0 2px rgba(0, 104, 95, 0.2);
+        }
+
+/* ---------- Khung giờ trong modal đổi lịch ---------- */
+.clinic-patient-slots {
+    min-height: 2.5rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+}
+
+.clinic-patient-slots-hint {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 0.5rem 0;
+    font-size: 12px;
+    color: var(--cp-outline);
+}
+
+.clinic-patient-slot {
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background-color: var(--cp-container-low);
+    color: var(--cp-text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+    .clinic-patient-slot:hover {
+        background-color: var(--cp-container);
+    }
+
+    .clinic-patient-slot.is-selected {
+        background-color: var(--cp-primary);
+        color: #ffffff;
+        box-shadow: 0 1px 2px rgba(11, 28, 48, 0.12);
+    }
+
+.clinic-patient-note {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem;
+    border-radius: 0.5rem;
+    background-color: rgba(229, 238, 255, 0.7);
+    color: var(--cp-text-variant);
+    font-size: 12px;
+}
+
+    .clinic-patient-note .material-symbols-outlined {
+        font-size: 18px;
+        color: var(--cp-primary);
+    }
+
+/* ---------- G. Toast ---------- */
+.clinic-patient-toast {
+    position: fixed;
+    right: 1rem;
+    bottom: 1.5rem;
+    left: 1rem;
+    z-index: 1070;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 26rem;
+    margin-left: auto;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    background-color: var(--cp-inverse);
+    color: var(--cp-inverse-text);
+    font-size: 13px;
+    box-shadow: 0 10px 24px rgba(11, 28, 48, 0.25);
+}
+
+    .clinic-patient-toast .material-symbols-outlined {
+        font-size: 22px;
+        color: #6bd8cb;
+    }
+
+    .clinic-patient-toast.is-error .material-symbols-outlined {
+        color: #ffb4ab;
+    }
+
+@media (max-width: 479.98px) {
+    .clinic-patient-slots {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .clinic-patient-card-actions .clinic-patient-btn {
+        flex: 1 1 100%;
+    }
+}
+
+/* Khung giờ dạng radio (server render, không cần JS) */
+.clinic-patient-slot {
+    display: block;
+    position: relative;
+}
+
+    .clinic-patient-slot input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .clinic-patient-slot:has(input:checked) {
+        background-color: var(--cp-primary);
+        color: #ffffff;
+        box-shadow: 0 1px 2px rgba(11, 28, 48, 0.12);
+    }
+
+    .clinic-patient-slot:has(input:focus-visible) {
+        outline: 2px solid var(--cp-primary);
+        outline-offset: 2px;
+    }
+
+a.clinic-patient-modal-close {
+    display: inline-flex;
+    text-decoration: none;
+}
+
+/* Lỗi dưới từng ô của form */
+.clinic-patient-field-error {
+    min-height: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--cp-error);
+}
+
+.clinic-patient-field input.input-validation-error {
+    border-color: var(--cp-error);
+    background-color: #fff5f4;
+}
+
+.clinic-patient-modal-error.validation-summary-valid {
+    display: none;
+}
+
+.clinic-patient-modal-error ul {
+    margin: 0;
+    padding-left: 1rem;
+}

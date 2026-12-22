@@ -1,0 +1,219 @@
+﻿@model DuyetDonBaoBanPageViewModel
+@{
+    ViewData["Title"] = "Duyệt đơn báo bận";
+
+    string TabClass(string ma) =>
+        string.Equals(Model.TrangThai, ma, StringComparison.OrdinalIgnoreCase)
+            ? "px-3.5 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-bold whitespace-nowrap shadow-sm"
+            : "px-3.5 py-1.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md whitespace-nowrap shadow-sm";
+
+    string Badge(string loai) => loai switch
+    {
+        LichHenHienThi.LoaiOk => "bg-primary-fixed/40 text-primary",
+        LichHenHienThi.LoaiCho => "bg-secondary-container text-secondary",
+        LichHenHienThi.LoaiHuy => "bg-error-container text-on-error-container",
+        _ => "bg-surface-container text-outline"
+    };
+}
+
+<div class="px-gutter py-space-lg flex flex-col gap-space-lg">
+    <div class="flex flex-col">
+        <div class="flex items-center gap-space-xs">
+            <span class="w-2.5 h-2.5 rounded-full bg-primary animate-pulse"></span>
+            <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Điều phối lịch làm việc</span>
+        </div>
+        <h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">Duyệt Đơn Báo Bận Của Bác Sĩ</h1>
+        <p class="font-body-md text-body-md text-outline">Duyệt đơn thì khung giờ bị khóa, lịch hẹn bị ảnh hưởng chuyển sang chờ đổi lịch và bệnh nhân nhận email đề xuất.</p>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ThongBao))
+    {
+        <div class="px-4 py-3 rounded-xl bg-primary-fixed/40 text-primary font-label-md text-label-md font-semibold" role="status">@Model.ThongBao</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.ThongBaoLoi))
+    {
+        <div class="px-4 py-3 rounded-xl bg-error-container text-on-error-container font-label-md text-label-md font-semibold" role="alert">@Model.ThongBaoLoi</div>
+    }
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-space-md">
+        <div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm">
+            <span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Chờ duyệt</span>
+            <div class="mt-3 font-headline-lg text-headline-lg text-secondary font-bold">@Model.SoChoDuyet</div>
+        </div>
+        <div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm">
+            <span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Đã duyệt</span>
+            <div class="mt-3 font-headline-lg text-headline-lg text-primary font-bold">@Model.SoDaDuyet</div>
+        </div>
+        <div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm">
+            <span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Từ chối</span>
+            <div class="mt-3 font-headline-lg text-headline-lg text-error font-bold">@Model.SoTuChoi</div>
+        </div>
+        <div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm">
+            <span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Bác sĩ đã hủy</span>
+            <div class="mt-3 font-headline-lg text-headline-lg text-on-surface-variant font-bold">@Model.SoDaHuy</div>
+        </div>
+    </div>
+
+    <div class="flex items-center gap-2 overflow-x-auto pb-1">
+        <a class="@TabClass(ClinicBookingStatuses.DonChoDuyet)" asp-action="DuyetDonBaoBan" asp-route-trangThai="@ClinicBookingStatuses.DonChoDuyet">Chờ duyệt</a>
+        <a class="@TabClass(ClinicBookingStatuses.DonDaDuyet)" asp-action="DuyetDonBaoBan" asp-route-trangThai="@ClinicBookingStatuses.DonDaDuyet">Đã duyệt</a>
+        <a class="@TabClass(ClinicBookingStatuses.DonTuChoi)" asp-action="DuyetDonBaoBan" asp-route-trangThai="@ClinicBookingStatuses.DonTuChoi">Từ chối</a>
+        <a class="@TabClass(ClinicBookingStatuses.DonDaHuy)" asp-action="DuyetDonBaoBan" asp-route-trangThai="@ClinicBookingStatuses.DonDaHuy">Đã hủy</a>
+        <a class="@TabClass(ClinicBookingStatuses.BoLocTatCaNgay)" asp-action="DuyetDonBaoBan" asp-route-trangThai="@ClinicBookingStatuses.BoLocTatCaNgay">Tất cả</a>
+    </div>
+
+    <div class="rounded-2xl bg-surface-container-lowest shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-surface-container-low text-outline font-label-sm text-label-sm uppercase tracking-wider">
+                        <th class="py-3.5 px-4 font-bold">Đơn</th>
+                        <th class="py-3.5 px-4 font-bold">Bác sĩ</th>
+                        <th class="py-3.5 px-4 font-bold">Ngày &amp; giờ báo bận</th>
+                        <th class="py-3.5 px-4 font-bold">Lý do</th>
+                        <th class="py-3.5 px-4 font-bold">Ảnh hưởng</th>
+                        <th class="py-3.5 px-4 font-bold">Trạng thái</th>
+                        <th class="py-3.5 px-4 font-bold text-right">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody class="font-body-md text-body-md divide-y divide-surface-container">
+                    @if (Model.Rows.Count == 0)
+                    {
+                        <tr><td colspan="7" class="py-10 px-4 text-center text-outline">Không có đơn báo bận nào.</td></tr>
+                    }
+                    @foreach (var r in Model.Rows)
+                    {
+                        string gio = $"{r.GioBatDau:HH\\:mm} - {r.GioKetThuc:HH\\:mm}";
+                        <tr class="hover:bg-surface-container-low/60 transition-colors align-top">
+                            <td class="py-4 px-4 whitespace-nowrap">
+                                <span class="font-label-md text-label-md text-primary font-bold">#@r.Id</span>
+                                <span class="block font-body-sm text-body-sm text-outline">Gửi @r.NgayTao.ToString("dd/MM HH:mm")</span>
+                            </td>
+                            <td class="py-4 px-4"><span class="font-label-lg text-label-lg text-on-surface font-bold">@r.TenHienThi</span></td>
+                            <td class="py-4 px-4 whitespace-nowrap">
+                                <span class="font-label-lg text-label-lg text-on-surface font-bold">@gio</span>
+                                <span class="block font-body-sm text-body-sm text-outline">@r.Ngay.ToString("dd/MM/yyyy")@(r.Ngay == Model.HomNay ? " · Hôm nay" : "")</span>
+                            </td>
+                            <td class="py-4 px-4 max-w-xs">
+                                <span class="font-body-md text-body-md text-on-surface whitespace-pre-line break-words">@r.LyDo</span>
+                                @if (!string.IsNullOrWhiteSpace(r.LyDoTuChoi))
+                                {
+                                    <span class="block mt-1 font-body-sm text-body-sm text-error">Lý do từ chối: @r.LyDoTuChoi</span>
+                                }
+                            </td>
+                            <td class="py-4 px-4 whitespace-nowrap font-label-md text-label-md text-on-surface">
+                                @if (r.TrangThai == ClinicBookingStatuses.DonChoDuyet)
+                                {
+                                    <span class="block">@r.SoKhungTrong khung trống sẽ khóa</span>
+                                    <span class="block @(r.SoLichAnhHuong > 0 ? "text-error font-bold" : "text-outline")">@r.SoLichAnhHuong lịch đã xác nhận phải đổi</span>
+                                }
+                                else if (r.TrangThai == ClinicBookingStatuses.DonDaDuyet)
+                                {
+                                    <span class="block">@(r.SoKhungKhoa ?? 0) khung đã khóa</span>
+                                    <span class="block text-outline">@(r.SoLichDoiLich ?? 0) lịch chuyển chờ đổi</span>
+                                }
+                                else
+                                {
+                                    <span class="text-outline">-</span>
+                                }
+                            </td>
+                            <td class="py-4 px-4 whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full @Badge(r.LoaiTrangThai) font-label-md text-label-md font-semibold">
+                                    <span class="w-2 h-2 rounded-full bg-current"></span>@r.NhanTrangThai
+                                </span>
+                            </td>
+                            <td class="py-4 px-4 text-right whitespace-nowrap">
+                                @if (r.CoTheXuLy)
+                                {
+                                    <form asp-action="TuChoiDonBaoBan" method="post" class="inline">
+                                        <input type="hidden" name="maDon" value="@r.Id" />
+                                        <input type="hidden" name="trangThai" value="@Model.TrangThai" />
+                                        <input type="hidden" name="lyDoTuChoi" value="" />
+                                        <button type="button" class="dbb-reject px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold"
+                                                data-ma="@r.Id" data-bacsi="@r.TenHienThi">
+                                            Từ chối
+                                        </button>
+                                    </form>
+                                    <form asp-action="PheDuyetDonBaoBan" method="post" class="dbb-approve-form inline"
+                                          data-ma="@r.Id" data-bacsi="@r.TenHienThi" data-khung="@r.SoKhungTrong" data-lich="@r.SoLichAnhHuong">
+                                        <input type="hidden" name="maDon" value="@r.Id" />
+                                        <input type="hidden" name="trangThai" value="@Model.TrangThai" />
+                                        <button type="submit" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-label-sm text-label-sm font-semibold shadow-sm">Duyệt</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-4 bg-surface-container-low font-body-sm text-body-sm text-outline">
+            Hiển thị tối đa 50 đơn. Đơn chờ duyệt xếp trước, theo ngày báo bận gần nhất.
+        </div>
+    </div>
+</div>
+
+<div id="dbbRejectModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="dbbRejectTitle">
+    <div class="absolute inset-0 bg-inverse-surface/40" data-close-dbb></div>
+    <div class="relative mx-auto mt-16 w-[calc(100%-2rem)] max-w-md p-5 rounded-2xl bg-surface-container-lowest shadow-xl">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h2 id="dbbRejectTitle" class="font-headline-sm text-headline-sm font-bold">Từ chối đơn báo bận</h2>
+                <span id="dbbRejectInfo" class="font-label-md text-label-md text-primary font-bold"></span>
+            </div>
+            <button type="button" class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center" data-close-dbb aria-label="Đóng">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+        <label class="flex flex-col gap-1">
+            <span class="font-label-sm text-label-sm text-outline uppercase">Lý do từ chối (bác sĩ sẽ thấy)</span>
+            <textarea id="dbbRejectReason" rows="3" maxlength="255"
+                      class="px-3 py-2 rounded-xl bg-surface-container-low font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
+        </label>
+        <div id="dbbRejectError" class="hidden mt-2 font-label-md text-label-md text-error font-semibold">Vui lòng nhập lý do từ chối.</div>
+        <div class="flex justify-end gap-space-sm mt-4">
+            <button type="button" data-close-dbb class="px-4 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high font-label-md text-label-md font-semibold">Hủy</button>
+            <button type="button" id="dbbRejectConfirm" class="px-4 py-2 rounded-xl bg-error text-on-error font-label-md text-label-md font-bold hover:opacity-90">Xác nhận từ chối</button>
+        </div>
+    </div>
+</div>
+
+<div id="dbbApproveModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="dbbApproveTitle">
+    <div class="absolute inset-0 bg-inverse-surface/40" data-close-dbb></div>
+    <div class="relative mx-auto mt-16 w-[calc(100%-2rem)] max-w-md p-5 rounded-2xl bg-surface-container-lowest shadow-xl">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h2 id="dbbApproveTitle" class="font-headline-sm text-headline-sm font-bold">Duyệt đơn báo bận</h2>
+                <span id="dbbApproveInfo" class="font-label-md text-label-md text-primary font-bold"></span>
+            </div>
+            <button type="button" class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center" data-close-dbb aria-label="Đóng">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-space-sm">
+            <div class="p-3 rounded-xl bg-surface-container-low">
+                <span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Khung sẽ khóa</span>
+                <div id="dbbApproveKhung" class="mt-1 font-headline-sm text-headline-sm text-on-surface font-bold">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-surface-container-low">
+                <span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Lịch phải đổi</span>
+                <div id="dbbApproveLich" class="mt-1 font-headline-sm text-headline-sm font-bold">0</div>
+            </div>
+        </div>
+
+        <div class="mt-3 px-3 py-2.5 rounded-xl bg-secondary-container text-secondary font-body-sm text-body-sm">
+            <span id="dbbApproveEmail">Bệnh nhân có lịch bị ảnh hưởng sẽ nhận email đề xuất khung giờ mới.</span>
+            Thao tác này không thể hoàn tác.
+        </div>
+
+        <div class="flex justify-end gap-space-sm mt-4">
+            <button type="button" data-close-dbb class="px-4 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high font-label-md text-label-md font-semibold">Hủy</button>
+            <button type="button" id="dbbApproveConfirm" class="px-4 py-2 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold hover:bg-primary-container shadow-sm">Xác nhận duyệt</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/quantri-donbaoban.js" asp-append-version="true"></script>
+}

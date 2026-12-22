@@ -1,0 +1,566 @@
+/* ==========================================================================
+   AUTH - trang Đăng nhập (.signin-*) và Đăng ký (.signup-*)
+   Gộp từ clinic-signin.css + clinic-signup.css. Rule giống hệt nhau được viết 1 lần
+   cho cả hai tiền tố; rule chỉ của một trang vẫn giữ riêng. Màu lấy từ base/tokens.css.
+   Lưu ý: signUp.cshtml còn dùng vài class .signin-* nên hai trang dùng chung file này.
+   ========================================================================== */
+
+/* --- Base page --- */
+.signin-page,
+.signup-page {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background-color: var(--clinic-surface-bg);
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--clinic-text-main);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+}
+
+/* --- Section wrapper --- */
+.signin-section,
+.signup-section {
+    position: relative;
+    width: 100%;
+    padding: 2.5rem 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+/* --- Background blurs --- */
+.signin-blur-top,
+.signup-blur-top {
+    position: absolute;
+    top: -8rem;
+    left: -5rem;
+    width: 24rem;
+    height: 24rem;
+    border-radius: 50%;
+    background-color: rgba(0, 104, 95, 0.05);
+    filter: blur(48px);
+    pointer-events: none;
+}
+
+.signin-blur-bottom,
+.signup-blur-bottom {
+    position: absolute;
+    bottom: 2.5rem;
+    right: 0;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    background-color: var(--clinic-secondary-fixed-soft);
+    filter: blur(48px);
+    pointer-events: none;
+}
+
+/* --- Card container --- */
+.signin-card,
+.signup-card {
+    width: 100%;
+    max-width: 560px;
+    background-color: var(--clinic-surface);
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08), 0 4px 16px rgba(0, 0, 0, 0.04);
+    padding: 1.5rem;
+    position: relative;
+    z-index: 10;
+    margin: 0 1rem;
+}
+
+/* --- Heading area --- */
+.signin-heading-row,
+.signup-heading-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.25rem;
+}
+
+.signin-title,
+.signup-title {
+    font-size: 28px;
+    line-height: 36px;
+    letter-spacing: -0.015em;
+    font-weight: 600;
+    color: var(--clinic-text-main);
+    margin: 0;
+}
+
+.signin-secure-badge,
+.signup-secure-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 9999px;
+    background-color: var(--clinic-surface-container-high);
+    font-size: 11px;
+    line-height: 14px;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+    color: var(--clinic-primary);
+}
+
+.signin-secure-badge .signin-pulse-dot,
+.signup-secure-badge .signup-pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--clinic-primary);
+    animation: signin-pulse 2s infinite;
+}
+
+@keyframes signin-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+@keyframes signup-pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.4;
+    }
+}
+
+.signin-subtitle,
+.signup-subtitle {
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--clinic-text-variant);
+    margin: 0 0 1.5rem 0;
+}
+
+/* --- Form fields --- */
+.signin-field-group,
+.signup-field-group {
+    margin-bottom: 1.5rem;
+}
+
+.signin-label,
+.signup-label {
+    display: block;
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0.01em;
+    font-weight: 600;
+    color: var(--clinic-text-main);
+    margin-bottom: 0.25rem;
+}
+
+.signin-label-row,
+.signup-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.25rem;
+}
+
+.signin-forgot-link,
+.signup-forgot-link {
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.02em;
+    font-weight: 600;
+    color: var(--clinic-primary);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.signin-forgot-link:hover,
+.signup-forgot-link:hover {
+    color: var(--clinic-primary-container);
+}
+
+.signin-input-wrapper,
+.signup-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.signin-input-icon,
+.signup-input-icon {
+    position: absolute;
+    left: 1rem;
+    font-size: 20px;
+    color: var(--clinic-outline);
+    pointer-events: none;
+}
+
+.signin-input,
+.signup-input {
+    width: 100%;
+    padding: 0.75rem 1rem 0.75rem 3rem;
+    background-color: var(--clinic-surface-container-low);
+    border: none;
+    border-radius: 12px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--clinic-text-main);
+    outline: none;
+    transition: all 0.2s;
+    box-sizing: border-box;
+}
+
+.signin-input::placeholder,
+.signup-input::placeholder {
+    color: var(--clinic-outline);
+}
+
+.signin-input:focus,
+.signup-input:focus {
+    background-color: var(--clinic-surface);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.signin-input-password,
+.signup-input-password {
+    padding-right: 3rem;
+}
+
+.signin-toggle-password,
+.signup-toggle-password {
+    position: absolute;
+    right: 1rem;
+    padding: 4px;
+    background: none;
+    border: none;
+    color: var(--clinic-outline);
+    cursor: pointer;
+    transition: color 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.signin-toggle-password:hover,
+.signup-toggle-password:hover {
+    color: var(--clinic-text-main);
+}
+
+/* --- Validation errors --- */
+.signin-validation-summary {
+    background-color: rgba(186, 26, 26, 0.06);
+    border: 1px solid rgba(186, 26, 26, 0.2);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--clinic-error);
+}
+
+.signin-validation-summary ul,
+.signup-validation-summary ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.signin-validation-summary ul li,
+.signup-validation-summary ul li {
+    padding: 2px 0;
+}
+
+.signin-field-error,
+.signup-field-error {
+    font-size: 12px;
+    color: var(--clinic-error);
+    margin-top: 4px;
+    display: block;
+}
+
+.signin-input.input-validation-error,
+.signup-input.input-validation-error {
+    border: 1.5px solid var(--clinic-error);
+    background-color: rgba(186, 26, 26, 0.02);
+}
+
+/* --- Remember me --- */
+.signin-remember-row,
+.signup-remember-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+
+.signin-remember-label,
+.signup-remember-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    user-select: none;
+}
+
+.signin-checkbox,
+.signup-checkbox {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    accent-color: var(--clinic-primary);
+    cursor: pointer;
+}
+
+.signin-remember-text,
+.signup-remember-text {
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--clinic-text-variant);
+}
+
+/* --- Submit button --- */
+.signin-submit-btn,
+.signup-submit-btn {
+    width: 100%;
+    padding: 0.875rem 1.5rem;
+    border: none;
+    border-radius: 12px;
+    background-color: var(--clinic-primary);
+    color: var(--clinic-on-primary);
+    font-family: 'Manrope', sans-serif;
+    font-size: 18px;
+    line-height: 26px;
+    letter-spacing: -0.005em;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 104, 95, 0.2);
+    transition: all 0.2s;
+}
+
+.signin-submit-btn:hover,
+.signup-submit-btn:hover {
+    background-color: var(--clinic-primary-container);
+}
+
+.signin-submit-btn:active,
+.signup-submit-btn:active {
+    transform: scale(0.99);
+}
+
+.signin-submit-btn:disabled,
+.signup-submit-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+/* --- Loading spinner --- */
+.signin-spinner,
+.signup-spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--clinic-on-primary);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: signin-spin 0.6s linear infinite;
+}
+
+@keyframes signin-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes signup-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* --- Divider --- */
+.signin-divider,
+.signup-divider {
+    position: relative;
+    padding: 0.25rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1.5rem;
+}
+
+.signin-divider-line,
+.signup-divider-line {
+    width: 100%;
+    height: 1px;
+    background-color: var(--clinic-surface-container-high);
+}
+
+/* --- Footer area (Register + Hotline) --- */
+.signin-footer,
+.signup-footer {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    text-align: center;
+}
+
+.signin-register-text,
+.signup-register-text {
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--clinic-text-variant);
+    margin: 0;
+}
+
+.signin-register-link,
+.signup-register-link {
+    font-size: 18px;
+    line-height: 26px;
+    letter-spacing: -0.005em;
+    font-weight: 600;
+    color: var(--clinic-primary);
+    text-decoration: none;
+    display: inline-block;
+    margin-left: 4px;
+    transition: color 0.2s;
+}
+
+.signin-register-link:hover,
+.signup-register-link:hover {
+    color: var(--clinic-primary-container);
+}
+
+.signin-hotline-row,
+.signup-hotline-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--clinic-text-variant);
+    padding-top: 0.25rem;
+}
+
+.signin-hotline-icon,
+.signup-hotline-icon {
+    font-size: 18px;
+    color: var(--clinic-primary);
+}
+
+.signin-hotline-link,
+.signup-hotline-link {
+    font-size: 18px;
+    line-height: 26px;
+    letter-spacing: -0.005em;
+    font-weight: 600;
+    color: var(--clinic-text-main);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.signin-hotline-link:hover {
+    color: var(--clinic-primary);
+}
+
+.signup-hotline-link:hover {
+    color: var(--clinic-primary-container);
+}
+
+
+.signin-form-error,
+.signup-form-error {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgba(186, 26, 26, 0.25);
+    border-radius: 0.75rem;
+    background-color: rgba(186, 26, 26, 0.06);
+    color: var(--clinic-error);
+    font-size: 13px;
+    line-height: 20px;
+}
+
+.signin-form-error-icon,
+.signup-form-error-icon {
+    flex-shrink: 0;
+    font-size: 20px;
+    line-height: 1;
+    font-variation-settings: 'FILL' 1;
+    user-select: none;
+}
+
+.signin-form-error-text,
+.signup-form-error-text {
+    flex: 1;
+    min-width: 0;
+}
+
+    .signin-form-error-text p,
+    .signup-form-error-text p {
+        margin: 0; 
+    }
+
+
+
+@media (min-width: 640px) {
+    /* --- Responsive --- */
+    .signin-card,
+    .signup-card {
+        padding: 2.5rem;
+    }
+
+}
+
+@media (max-width: 480px) {
+    .signin-title,
+    .signup-title {
+        font-size: 22px;
+        line-height: 30px;
+    }
+
+    .signin-card,
+    .signup-card {
+        margin: 0 0.5rem;
+        padding: 1.25rem;
+    }
+
+    .signin-submit-btn,
+    .signup-submit-btn {
+        font-size: 16px;
+    }
+
+    .signin-heading-row,
+    .signup-heading-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+}
+
+@media (max-width: 360px) {
+    .signin-title,
+    .signup-title {
+        font-size: 20px;
+        line-height: 28px;
+    }
+
+    .signin-card,
+    .signup-card {
+        padding: 1rem;
+        border-radius: 12px;
+    }
+
+}
+
+

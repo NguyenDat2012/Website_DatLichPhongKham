@@ -1,0 +1,133 @@
+﻿@model DoiLichPageViewModel
+@using Microsoft.Extensions.Options
+@inject IOptions<ClinicInfoOptions> ClinicInfo
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/doi-lich.css" asp-append-version="true" />
+}
+
+@{
+    ViewData["Title"] = "Chọn khung giờ khám mới";
+    ClinicInfoOptions clinic = ClinicInfo.Value;
+
+    string Thu(DateOnly d) => d.DayOfWeek switch
+    {
+        DayOfWeek.Monday => "Thứ 2",
+        DayOfWeek.Tuesday => "Thứ 3",
+        DayOfWeek.Wednesday => "Thứ 4",
+        DayOfWeek.Thursday => "Thứ 5",
+        DayOfWeek.Friday => "Thứ 6",
+        DayOfWeek.Saturday => "Thứ 7",
+        _ => "Chủ nhật"
+    };
+}
+
+<section class="clinic-reschedule">
+    <div class="clinic-reschedule-inner">
+
+        @if (Model.TrangThai != DoiLichTrangThaiTrang.SanSang)
+        {
+            string icon = Model.TrangThai == DoiLichTrangThaiTrang.KhongHopLe ? "link_off" : Model.TrangThai == DoiLichTrangThaiTrang.HetHan ? "schedule" : "task_alt";
+            string tieuDe = Model.TrangThai switch
+            {
+                DoiLichTrangThaiTrang.KhongHopLe => "Liên kết không hợp lệ",
+                DoiLichTrangThaiTrang.DaXuLy => "Lịch hẹn đã được xử lý",
+                _ => "Đề xuất đã hết hạn"
+            };
+            string noiDung = Model.TrangThai switch
+            {
+                DoiLichTrangThaiTrang.KhongHopLe => "Liên kết này không đúng hoặc đã được sử dụng xong. Nếu bạn cần hỗ trợ, vui lòng liên hệ phòng khám.",
+                DoiLichTrangThaiTrang.DaXuLy => "Lịch hẹn này không còn ở trạng thái chờ đổi lịch nên không thể chọn thêm khung giờ.",
+                _ => "Các khung giờ đề xuất đã hết hạn nên lịch hẹn cũ không còn hiệu lực. Bạn có thể đặt lịch mới hoặc liên hệ phòng khám để được hỗ trợ."
+            };
+
+            <div class="clinic-reschedule-state">
+                <span class="material-symbols-outlined" aria-hidden="true">@icon</span>
+                <h1>@tieuDe</h1>
+                <p>@noiDung</p>
+                @if (clinic.HasHotline)
+                {
+                    <a class="clinic-reschedule-btn clinic-reschedule-btn--primary" href="tel:@clinic.HotlineDialNumber">
+                        <span class="material-symbols-outlined" aria-hidden="true">call</span>Gọi @clinic.HotlineText
+                    </a>
+                }
+                <a asp-controller="Home" asp-action="Index" class="clinic-reschedule-btn clinic-reschedule-btn--ghost">Về trang chủ</a>
+            </div>
+        }
+        else
+        {
+            <header class="clinic-reschedule-head">
+                <span class="clinic-reschedule-eyebrow">Đổi lịch khám</span>
+                <h1>Chọn khung giờ khám mới</h1>
+                <p>
+                    Chào @Model.TenBenhNhan, rất tiếc @Model.TenBacSi có việc đột xuất nên không thể khám theo lịch cũ.
+                    Vui lòng chọn một trong các khung giờ phòng khám đề xuất bên dưới.
+                </p>
+            </header>
+
+            @if (!string.IsNullOrWhiteSpace(Model.ThongBaoLoi))
+            {
+                <div class="clinic-reschedule-alert" role="alert">
+                    <span class="material-symbols-outlined" aria-hidden="true">error</span>
+                    <span>@Model.ThongBaoLoi</span>
+                </div>
+            }
+
+            <div class="clinic-reschedule-card clinic-reschedule-old">
+                <div class="clinic-reschedule-card-title">Lịch hẹn cũ (không thể thực hiện)</div>
+                <div class="clinic-reschedule-old-grid">
+                    <div><span>Dịch vụ</span><strong>@Model.TenDichVu</strong></div>
+                    <div><span>Bác sĩ</span><strong>@Model.TenBacSi</strong></div>
+                    <div><span>Thời gian</span><strong class="is-struck">@Model.GioCuBatDau.ToString("HH:mm") - @Model.GioCuKetThuc.ToString("HH:mm"), @Thu(Model.NgayCu) @Model.NgayCu.ToString("dd/MM/yyyy")</strong></div>
+                </div>
+            </div>
+
+            @if (Model.HanPhanHoi.HasValue)
+            {
+                <p class="clinic-reschedule-deadline">
+                    <span class="material-symbols-outlined" aria-hidden="true">timer</span>
+                    Vui lòng chọn trước <strong>@Model.HanPhanHoi.Value.ToString("HH:mm dd/MM/yyyy")</strong>.
+                </p>
+            }
+
+            <ul class="clinic-reschedule-list">
+                @foreach (var d in Model.DeXuats)
+                {
+                    <li class="clinic-reschedule-slot @(d.CoTheChon ? "" : "is-disabled")">
+                        <div class="clinic-reschedule-slot-info">
+                            <span class="clinic-reschedule-slot-time">@d.GioBatDau.ToString("HH:mm") - @d.GioKetThuc.ToString("HH:mm")</span>
+                            <span class="clinic-reschedule-slot-date">@Thu(d.Ngay), @d.Ngay.ToString("dd/MM/yyyy")</span>
+                        </div>
+                        @if (d.CoTheChon)
+                        {
+                            <form asp-controller="DoiLich" asp-action="XacNhan" method="post">
+                                <input type="hidden" name="token" value="@Model.Token" />
+                                <input type="hidden" name="maDeXuat" value="@d.MaDeXuat" />
+                                <button type="submit" class="clinic-reschedule-btn clinic-reschedule-btn--primary">Chọn khung giờ này</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="clinic-reschedule-slot-note">@d.LyDoKhongChon</span>
+                        }
+                    </li>
+                }
+            </ul>
+
+            @if (!Model.CoDeXuatChon)
+            {
+                <div class="clinic-reschedule-alert clinic-reschedule-alert--info" role="status">
+                    <span class="material-symbols-outlined" aria-hidden="true">info</span>
+                    <span>Các khung giờ đề xuất không còn chọn được. Vui lòng liên hệ phòng khám@(clinic.HasHotline ? $" qua số {clinic.HotlineText}" : "") để được sắp xếp lại.</span>
+                </div>
+            }
+
+            <form asp-controller="DoiLich" asp-action="HuyLich" method="post" class="clinic-reschedule-cancel"
+                  onsubmit="return confirm('Bạn chắc chắn muốn hủy lịch khám này?');">
+                <input type="hidden" name="token" value="@Model.Token" />
+                <span>Không có khung giờ nào phù hợp?</span>
+                <button type="submit" class="clinic-reschedule-btn clinic-reschedule-btn--ghost">Hủy lịch khám</button>
+            </form>
+        }
+    </div>
+</section>

@@ -1,0 +1,173 @@
+@using Microsoft.Extensions.Options
+@model signInViewModel
+@inject IOptions<ClinicInfoOptions> ClinicInfo
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/auth.css" asp-append-version="true" />
+}
+
+
+@{
+    Layout = "_Layout";
+    var clinic = ClinicInfo.Value;
+}
+<section class="signin-section">
+    <!-- Background decorative blurs -->
+    <div class="signin-blur-top"></div>
+    <div class="signin-blur-bottom"></div>
+
+    <!-- Login Card -->
+    <div class="signin-card">
+
+        <!-- Heading -->
+        <div class="signin-heading-row">
+            <h2 class="signin-title">Đăng nhập tài khoản</h2>
+            <div class="signin-secure-badge">
+                <span class="signin-pulse-dot"></span>
+            </div>
+        </div>
+        <p class="signin-subtitle">
+            Truy cập hồ sơ bệnh án và quản lý lịch khám da liễu cá nhân.
+        </p>
+
+
+        <!-- Form đăng nhập -->
+        <form asp-controller="Authentication" asp-action="signIn" method="post" id="patientLoginForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="ReturnUrl" />
+
+            @{
+                var loiChung = ViewData.ModelState.TryGetValue(string.Empty, out var loiEntry) && loiEntry != null
+                    ? loiEntry.Errors.Select(e => e.ErrorMessage).Where(s => !string.IsNullOrWhiteSpace(s)).ToList()
+                    : new List<string>();
+            }
+            @if (loiChung.Count > 0)
+            {
+                <div class="signin-form-error" role="alert">
+                    <span class="material-symbols-outlined signin-form-error-icon" aria-hidden="true">error</span>
+                    <div class="signin-form-error-text">
+                        @foreach (var loi in loiChung)
+                        {
+                            <p>@loi</p>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- Email -->
+            <div class="signin-field-group">
+                <label class="signin-label" asp-for="Email">Email</label>
+                <div class="signin-input-wrapper">
+                    <span class="material-symbols-outlined signin-input-icon">badge</span>
+                    <input asp-for="Email"
+                           class="signin-input"
+                           placeholder="benhnhan@dermacare.vn"
+                           autocomplete="email" />
+                </div>
+                <span asp-validation-for="Email" class="signin-field-error"></span>
+            </div>
+
+            <!-- Mật khẩu -->
+            <div class="signin-field-group">
+                <div class="signin-label-row">
+                    <label class="signin-label" asp-for="MatKhau">Mật khẩu</label>
+                    <!-- Quên mật khẩu: chưa có Action, chỉ hiển thị giao diện -->
+                    <a class="signin-forgot-link" href="#">Quên mật khẩu?</a>
+                </div>
+                <div class="signin-input-wrapper">
+                    <span class="material-symbols-outlined signin-input-icon">lock</span>
+                    <input asp-for="MatKhau"
+                           class="signin-input signin-input-password"
+                           id="passwordField"
+                           placeholder="••••••••••••"
+                           autocomplete="current-password" />
+                    <button type="button"
+                            class="signin-toggle-password"
+                            onclick="togglePasswordVisibility()"
+                            aria-label="Hiện mật khẩu">
+                        <span class="material-symbols-outlined" id="passwordEyeIcon" style="font-size: 20px;">visibility_off</span>
+                    </button>
+                </div>
+                <span asp-validation-for="MatKhau" class="signin-field-error"></span>
+            </div>
+
+            <!-- Remember Me -->
+            <div class="signin-remember-row">
+                <label class="signin-remember-label">
+                    <input asp-for="GhiNho"
+                           class="signin-checkbox"
+                           type="checkbox" />
+                    <span class="signin-remember-text">Ghi nhớ đăng nhập trên thiết bị này</span>
+                </label>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="signin-submit-btn" id="signinSubmitBtn">
+                <span id="signinBtnText">Đăng nhập Cổng Bệnh Nhân</span>
+                <span class="material-symbols-outlined" id="signinBtnArrow" style="font-size: 20px;">arrow_forward</span>
+            </button>
+
+            <!-- Divider -->
+            <div class="signin-divider">
+                <div class="signin-divider-line"></div>
+            </div>
+        </form>
+
+        <!-- Footer: Đăng ký + Hotline -->
+        <div class="signin-footer">
+            <p class="signin-register-text">
+                Chưa có tài khoản bệnh nhân tại @clinic.ClinicName?
+                <!-- Đăng ký: chưa có Action, chỉ hiển thị giao diện -->
+                <a asp-controller="Authentication" asp-action="signUp" class="signin-register-link">Đăng ký ngay</a>
+            </p>
+
+            @if (clinic.HasHotline)
+            {
+                <div class="signin-hotline-row">
+                    <span class="material-symbols-outlined signin-hotline-icon">emergency</span>
+                    <span>Hỗ trợ cấp cứu &amp; Kỹ thuật cổng:</span>
+                    <a class="signin-hotline-link" href="tel:@clinic.HotlineDialNumber">@clinic.HotlineText</a>
+                </div>
+            }
+        </div>
+
+    </div>
+</section>
+
+<!-- JavaScript: Toggle password visibility + Loading state -->
+<script>
+    function togglePasswordVisibility() {
+        var passwordInput = document.getElementById('passwordField');
+        var icon = document.getElementById('passwordEyeIcon');
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            icon.innerText = 'visibility';
+        } else {
+            passwordInput.type = 'password';
+            icon.innerText = 'visibility_off';
+        }
+    }
+
+    // Loading state khi submit form
+    // (function () {
+    //     var form = document.getElementById('patientLoginForm');
+    //     if (form) {
+    //         form.addEventListener('submit', function () {
+    //             var btn = document.getElementById('signinSubmitBtn');
+    //             var btnText = document.getElementById('signinBtnText');
+    //             var btnArrow = document.getElementById('signinBtnArrow');
+    //             if (btn && !btn.disabled) {
+    //                 btn.disabled = true;
+    //                 btnArrow.style.display = 'none';
+    //                 btnText.innerText = 'Đang kiểm tra bảo mật...';
+    //                 Thêm spinner
+    //                 var spinner = document.createElement('span');
+    //                 spinner.className = 'signin-spinner';
+    //                 btn.insertBefore(spinner, btnText);
+    //             }
+    //         });
+    //     }
+    // })();
+</script>
+
+

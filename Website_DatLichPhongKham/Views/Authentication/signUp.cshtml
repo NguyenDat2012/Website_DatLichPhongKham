@@ -1,0 +1,198 @@
+﻿@using Microsoft.Extensions.Options
+@model signUpViewModel
+@inject IOptions<ClinicInfoOptions> ClinicInfo
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/auth.css" asp-append-version="true" />
+}
+
+
+@{
+    Layout = "_Layout";
+    var clinic = ClinicInfo.Value;
+}
+<section class="signup-section">
+    <!-- Background decorative blurs -->
+    <div class="signup-blur-top"></div>
+    <div class="signup-blur-bottom"></div>
+
+    <!-- Login Card -->
+    <div class="signup-card">
+
+        <!-- Heading -->
+        <div class="signup-heading-row">
+            <h2 class="signup-title">Đăng ký tài khoản</h2>
+            <div class="signup-secure-badge">
+                <span class="signup-pulse-dot"></span>
+            </div>
+        </div>
+        <p class="signup-subtitle">
+            Truy cập hồ sơ bệnh án và quản lý lịch khám da liễu cá nhân.
+        </p>
+
+
+        <!-- Form đăng ký -->
+        <form asp-controller="Authentication" asp-action="signUp" method="post" id="patientSignUpForm">
+            @Html.AntiForgeryToken()
+
+            <!-- Họ tên -->
+            <div class="signup-field-group">
+                <label class="signup-label" asp-for="HoTen">Họ tên</label>
+                <div class="signup-input-wrapper">
+                    <span class="material-symbols-outlined signup-input-icon">person</span>
+                    <input asp-for="HoTen"
+                           class="signup-input"
+                           placeholder="Nguyễn Văn A"
+                           />
+                </div>
+                <span asp-validation-for="HoTen" class="signup-field-error"></span>
+            </div>
+
+            <!-- Ngày sinh -->
+            <div class="signup-field-group">
+                <label class="signup-label" asp-for="NgaySinh">Ngày sinh</label>
+                <div class="signup-input-wrapper">
+                    <span class="material-symbols-outlined signup-input-icon">cake</span>
+                    <input asp-for="NgaySinh" class="signup-input" type="date" lang="vi-VN"                     
+                           />
+                </div>
+                <span asp-validation-for="NgaySinh" class="signup-field-error"></span>
+            </div>
+
+            <!-- Giới tính -->
+            <div class="signup-field-group">
+                <label class="signup-label" asp-for="GioiTinh">Giới tính</label>
+                <div class="signup-input-wrapper">
+                    <span class="material-symbols-outlined signup-input-icon">transgender</span>
+                    <input asp-for="GioiTinh"
+                           class="signup-input"
+                           placeholder="Nam" />
+                </div>
+                <span asp-validation-for="GioiTinh" class="signup-field-error"></span>
+            </div>
+
+            <!-- Địa chỉ -->
+            <div class="signup-field-group">
+                <label class="signup-label" asp-for="DiaChi">Địa chỉ</label>
+                <div class="signup-input-wrapper">
+                    <span class="material-symbols-outlined signup-input-icon">home</span>
+                    <input asp-for="DiaChi"
+                           class="signup-input"
+                           placeholder="123 Đường ABC, Quận XYZ" />
+                </div>
+                <span asp-validation-for="DiaChi" class="signup-field-error"></span>
+            </div>
+
+            <!-- Số điện thoại -->
+            <div class="signup-field-group">
+                <label class="signup-label" asp-for="SoDienThoai">Số điện thoại</label>
+                <div class="signup-input-wrapper">
+                    <span class="material-symbols-outlined signup-input-icon">phone</span>
+                    <input asp-for="SoDienThoai"
+                           class="signup-input"
+                           placeholder="0123456789" />
+                </div>
+                <span asp-validation-for="SoDienThoai" class="signup-field-error"></span>
+            </div>
+
+
+            <!-- Email -->
+            <div class="signup-field-group">
+                <label class="signup-label" asp-for="Email">Email</label>
+                <div class="signup-input-wrapper">
+                    <span class="material-symbols-outlined signup-input-icon">badge</span>
+                    <input asp-for="Email"
+                            class="signup-input"
+                            placeholder="benhnhan@dermacare.vn"
+                            autocomplete="email" />
+                </div>
+                <span asp-validation-for="Email" class="signup-field-error"></span>
+            </div>
+
+            <!-- Mật khẩu -->
+            <div class="signup-field-group">
+                <div class="signup-label-row">
+                    <label class="signup-label" asp-for="MatKhau">Mật khẩu</label>
+                </div>
+                <div class="signup-input-wrapper">
+                    <span class="material-symbols-outlined signup-input-icon">lock</span>
+                    <input asp-for="MatKhau"
+                            class="signup-input signup-input-password"
+                            id="passwordField"
+                            placeholder="••••••••••••"
+                            autocomplete="current-password" />
+                    <button type="button"
+                            class="signup-toggle-password"
+                            onclick="togglePasswordVisibility()"
+                            aria-label="Hiện mật khẩu">
+                        <span class="material-symbols-outlined" id="passwordEyeIcon" style="font-size: 20px;">visibility_off</span>
+                    </button>
+                </div>
+                <span asp-validation-for="MatKhau" class="signup-field-error"></span>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="signup-submit-btn" id="signupSubmitBtn">
+                <span id="signupBtnText">Đăng ký</span>
+                <span class="material-symbols-outlined" id="signupBtnArrow" style="font-size: 20px;">arrow_forward</span>
+            </button>
+
+            <!-- Divider -->
+            <div class="signup-divider">
+                <div class="signup-divider-line"></div>
+            </div>
+        </form>
+
+        <!-- Footer: Đăng ký + Hotline -->
+        <div class="signup-footer">
+                <!-- Đăng ký: chưa có Action, chỉ hiển thị giao diện -->
+                <a asp-controller="Home" asp-action="Index" class="signup-register-link">Trở về trang chủ</a>
+
+            @if (clinic.HasHotline)
+            {
+                <div class="signup-hotline-row">
+                    <span class="material-symbols-outlined signup-hotline-icon">emergency</span>
+                    <span>Hỗ trợ cấp cứu &amp; Kỹ thuật cổng:</span>
+                    <a class="signup-hotline-link" href="tel:@clinic.HotlineDialNumber">@clinic.HotlineText</a>
+                </div>
+            }
+        </div>
+
+    </div>
+</section>
+
+<!-- JavaScript: Toggle password visibility + Loading state -->
+<script>
+    function togglePasswordVisibility() {
+        var passwordInput = document.getElementById('passwordField');
+        var icon = document.getElementById('passwordEyeIcon');
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            icon.innerText = 'visibility';
+        } else {
+            passwordInput.type = 'password';
+            icon.innerText = 'visibility_off';
+        }
+    }
+
+    // Loading state khi submit form
+    // (function () {
+    //     var form = document.getElementById('patientLoginForm');
+    //     if (form) {
+    //         form.addEventListener('submit', function () {
+    //             var btn = document.getElementById('signinSubmitBtn');
+    //             var btnText = document.getElementById('signinBtnText');
+    //             var btnArrow = document.getElementById('signinBtnArrow');
+    //             if (btn && !btn.disabled) {
+    //                 btn.disabled = true;
+    //                 btnArrow.style.display = 'none';
+    //                 btnText.innerText = 'Đang kiểm tra bảo mật...';
+    //                 Thêm spinner
+    //                 var spinner = document.createElement('span');
+    //                 spinner.className = 'signin-spinner';
+    //                 btn.insertBefore(spinner, btnText);
+    //             }
+    //         });
+    //     }
+    // })();
+</script>

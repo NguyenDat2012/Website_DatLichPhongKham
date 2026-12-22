@@ -1,0 +1,213 @@
+@using System.Globalization
+@using Microsoft.Extensions.Options
+@inject IOptions<ClinicInfoOptions> ClinicInfo
+
+@{
+    var clinic = ClinicInfo.Value;
+
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+
+    // (Nhãn, Icon Material Symbols, Controller, Action). Controller/Action = null: chưa có chức năng.
+    var navItems = new (string Label, string Icon, string? Controller, string? Action)[]
+    {
+        ("Trang chủ", "home", "Home", "Index"),
+        ("Dịch vụ", "calendar_today", "DichVu", "Index"),
+        ("Hồ sơ & Lịch hẹn", "folder_shared", "BenhNhan", "Index")
+    };
+
+
+    bool IsCurrent(string? controller, string? action) =>
+        controller is not null && action is not null &&
+        string.Equals(controller, currentController, StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(action, currentAction, StringComparison.OrdinalIgnoreCase);
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
+    var userName = isSignedIn ? User.Identity?.Name : null;
+    var patientCode = User.FindFirst("MaBN")?.Value;
+    string? avatarInitial = string.IsNullOrWhiteSpace(userName)
+        ? null
+        : StringInfo.GetNextTextElement(userName.Trim()).ToUpperInvariant();
+}
+
+<header class="clinic-header">
+    <div class="clinic-header-inner">
+        <!-- Trái: thương hiệu + menu desktop -->
+        <div class="clinic-header-left">
+            <a asp-area="" asp-controller="Home" asp-action="Index" class="clinic-header-brand" aria-label="@clinic.BrandName @clinic.BrandSub - Trang chủ">
+                <span class="clinic-header-brand-title">@clinic.BrandName</span>
+                <span class="clinic-header-brand-sub">@clinic.BrandSub</span>
+            </a>
+
+            <nav class="clinic-header-nav" aria-label="Thanh điều hướng chính">
+                @foreach (var item in navItems)
+                {
+                    if (item.Controller is not null && item.Action is not null)
+                    {
+                        var active = IsCurrent(item.Controller, item.Action);
+                        <a asp-area="" asp-controller="@item.Controller" asp-action="@item.Action"
+                           class="@(active ? "clinic-header-nav-link clinic-header-nav-link--active" : "clinic-header-nav-link")"
+                           aria-current="@(active ? "page" : null)">@item.Label</a>
+                    }
+                    else
+                    {
+                        <span class="clinic-header-nav-link clinic-header-nav-link--disabled" role="link" aria-disabled="true">@item.Label</span>
+                    }
+                }
+            </nav>
+        </div>
+
+        <!-- Phải: hotline, tài khoản, nút mở menu mobile -->
+        <div class="clinic-header-right">
+            @if (clinic.HasHotline)
+            {
+                <a href="tel:@clinic.HotlineDialNumber" class="clinic-header-hotline" aria-label="Gọi hotline @clinic.HotlineText">
+                    <span class="material-symbols-outlined" aria-hidden="true">call</span>
+                    <span>@clinic.HotlineText</span>
+                </a>
+            }
+
+            <div class="clinic-header-account">
+                @if (isSignedIn)
+                {
+
+                    <details class="clinic-header-user-dropdown">
+                        <!-- Khối thông tin tài khoản có thể nhấn -->
+                        <summary class="clinic-header-user-trigger">
+                            <div class="clinic-header-user-info">
+                                <span class="clinic-header-user-name" title="@userName">
+                                    Xin chào, @userName
+                                </span>
+                                @if (!string.IsNullOrWhiteSpace(patientCode))
+                                {
+                                    <span class="clinic-header-user-code">
+                                        Mã BN: @patientCode
+                                    </span>
+                                }
+                            </div>
+                            <span class="material-symbols-outlined clinic-header-dropdown-icon">
+                                expand_more
+                            </span>
+                        </summary>
+
+                        <!-- Dropdown menu -->
+                        <div class="clinic-header-dropdown-menu">
+                            <a asp-controller="BenhNhan" asp-action="Index" class="clinic-header-dropdown-item">
+                                <span class="material-symbols-outlined">
+                                    account_circle
+                                </span>
+                                <span>Xem hồ sơ</span>
+                            </a>
+                            <div class="clinic-header-dropdown-divider"></div>
+                            <form asp-controller="Authentication" asp-action="signOut" method="post">
+                                <button type="submit" class="clinic-header-dropdown-item clinic-header-logout">
+                                    <span class="material-symbols-outlined">
+                                        logout
+                                    </span>
+                                    <span>Đăng xuất</span>
+                                </button>
+                            </form>
+                        </div>
+                    </details>
+                }
+                else
+                {
+                    <a asp-controller="Authentication" asp-action="signIn" class="clinic-header-login-btn" aria-label="Đăng nhập tài khoản bệnh nhân">
+                        <span class="material-symbols-outlined" aria-hidden="true">person</span>
+                        <span class="clinic-header-login-text">Đăng nhập</span>
+                    </a>
+                }
+            </div>
+
+            <button type="button"
+                    id="clinicHeaderHamburger"
+                    class="clinic-header-hamburger"
+                    aria-label="Mở menu điều hướng"
+                    aria-expanded="false"
+                    aria-controls="clinicMobileDrawer"
+                    aria-haspopup="dialog">
+                <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- Menu mobile (drawer) + lớp phủ -->
+<div id="clinicDrawerOverlay" class="clinic-drawer-overlay" aria-hidden="true"></div>
+
+<div id="clinicMobileDrawer" class="clinic-drawer" role="dialog" aria-modal="true" aria-label="Menu điều hướng di động">
+    <div class="clinic-drawer-header">
+        <a asp-area="" asp-controller="Home" asp-action="Index" class="clinic-header-brand" aria-label="@clinic.BrandName @clinic.BrandSub - Trang chủ">
+            <span class="clinic-header-brand-title">@clinic.BrandName</span>
+            <span class="clinic-header-brand-sub">@clinic.BrandSub</span>
+        </a>
+        <button type="button" id="clinicDrawerClose" class="clinic-drawer-close-btn" aria-label="Đóng menu">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+    </div>
+
+    <div class="clinic-drawer-body">
+        @if (isSignedIn)
+        {
+            <div class="clinic-drawer-account">
+                <div class="clinic-header-avatar" aria-hidden="true">
+                    @if (avatarInitial is not null)
+                    {
+                        <span>@avatarInitial</span>
+                    }
+                    else
+                    {
+                        <span class="material-symbols-outlined">person</span>
+                    }
+                </div>
+                <div class="clinic-drawer-account-info">
+                    <span class="clinic-drawer-account-name">@userName</span>
+                    @if (!string.IsNullOrWhiteSpace(patientCode))
+                    {
+                        <span class="clinic-drawer-account-code">Mã BN: @patientCode</span>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <a asp-area="" asp-controller="Authentication" asp-action="signIn" class="clinic-header-login-btn clinic-drawer-login-btn">
+                <span class="material-symbols-outlined" aria-hidden="true">person</span>
+                <span>Đăng nhập tài khoản</span>
+            </a>
+        }
+
+       
+        <nav class="clinic-drawer-nav" aria-label="Menu di động">
+            @foreach (var item in navItems)
+            {
+                if (item.Controller is not null && item.Action is not null)
+                {
+                    var active = IsCurrent(item.Controller, item.Action);
+                    <a asp-area="" asp-controller="@item.Controller" asp-action="@item.Action"
+                       class="@(active ? "clinic-drawer-nav-link clinic-drawer-nav-link--active" : "clinic-drawer-nav-link")"
+                       aria-current="@(active ? "page" : null)">
+                        <span class="material-symbols-outlined" aria-hidden="true">@item.Icon</span>
+                        <span>@item.Label</span>
+                    </a>
+                }
+                else
+                {
+                    <span class="clinic-drawer-nav-link clinic-drawer-nav-link--disabled" role="link" aria-disabled="true">
+                        <span class="material-symbols-outlined" aria-hidden="true">@item.Icon</span>
+                        <span>@item.Label</span>
+                    </span>
+                }
+            }
+        </nav>
+    </div>
+
+    @if (clinic.HasHotline)
+    {
+        <div class="clinic-drawer-footer">
+            <a href="tel:@clinic.HotlineDialNumber" class="clinic-drawer-hotline" aria-label="Gọi hotline @clinic.HotlineText">
+                <span class="material-symbols-outlined" aria-hidden="true">call</span>
+                <span>Hotline: @clinic.HotlineText</span>
+            </a>
+        </div>
+    }
+</div>

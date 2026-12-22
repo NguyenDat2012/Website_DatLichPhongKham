@@ -1,0 +1,293 @@
+﻿@using Microsoft.Extensions.Options
+@using System.Globalization
+@inject IOptions<ClinicInfoOptions> ClinicInfo
+@{
+    var clinic = ClinicInfo.Value;
+    var controllerHienTai = ViewContext.RouteData.Values["controller"]?.ToString();
+    var actionHienTai = ViewContext.RouteData.Values["action"]?.ToString();
+    bool laLichLamViec = string.Equals(controllerHienTai, "QuanTri", StringComparison.OrdinalIgnoreCase)
+                         && string.Equals(actionHienTai, "Index", StringComparison.OrdinalIgnoreCase);
+    bool laLichHen = string.Equals(controllerHienTai, "QuanTri", StringComparison.OrdinalIgnoreCase)
+                     && (string.Equals(actionHienTai, "QuanLyLichHen", StringComparison.OrdinalIgnoreCase)
+                         || string.Equals(actionHienTai, "HoSoBenhNhan", StringComparison.OrdinalIgnoreCase));
+
+    bool laDonBaoBan = string.Equals(controllerHienTai, "QuanTri", StringComparison.OrdinalIgnoreCase)
+                       && string.Equals(actionHienTai, "DuyetDonBaoBan", StringComparison.OrdinalIgnoreCase);
+
+    string tenTaiKhoan = User.Identity?.Name ?? "Quản trị viên";
+    string chuCai = StringInfo.GetNextTextElement(tenTaiKhoan.Trim()).ToUpperInvariant();
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Quản trị @clinic.BrandName</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <style>
+            html, body {
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                overscroll-behavior: none;
+                font-family: 'Manrope', sans-serif;
+            }
+
+            .material-symbols-outlined {
+                font-variation-settings: 'FILL' 0, 'wght' 400;
+            }
+    </style>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">tailwind.config = { 
+        darkMode: "class",
+        theme: { 
+            extend: { 
+                "colors": { 
+                    "on-error": "#ffffff", 
+                    "outline": "#6d7a77", 
+                    "surface-bright": "#f8f9ff", 
+                    "inverse-on-surface": "#eaf1ff", 
+                    "inverse-surface": "#213145", 
+                    "primary-fixed-dim": "#6bd8cb", 
+                    "on-primary": "#ffffff", 
+                    "surface-container-high": "#dce9ff", 
+                    "error": "#ba1a1a", 
+                    "tertiary": "#00685d", 
+                    "secondary": "#565e74", 
+                    "tertiary-fixed": "#71f8e4", 
+                    "on-surface-variant": "#3d4947", 
+                    "surface-tint": "#006a61", 
+                    "outline-variant": "#bcc9c6", 
+                    "on-error-container": "#93000a", 
+                    "on-tertiary": "#ffffff", 
+                    "on-tertiary-fixed-variant": "#005048", 
+                    "on-secondary-fixed-variant": "#3f465c", 
+                    "surface-variant": "#d3e4fe", 
+                    "secondary-fixed": "#dae2fd", 
+                    "error-container": "#ffdad6", 
+                    "primary": "#00685f", 
+                    "on-secondary-fixed": "#131b2e", 
+                    "on-secondary": "#ffffff", 
+                    "surface-dim": "#cbdbf5", 
+                    "inverse-primary": "#6bd8cb", 
+                    "on-background": "#0b1c30", 
+                    "on-primary-fixed-variant": "#005049", 
+                    "secondary-container": "#dae2fd", 
+                    "background": "#f8f9ff", 
+                    "on-primary-fixed": "#00201d", 
+                    "surface-container-low": "#eff4ff", 
+                    "on-tertiary-fixed": "#00201c", 
+                    "on-tertiary-container": "#f4fffb", 
+                    "primary-fixed": "#89f5e7", 
+                    "tertiary-fixed-dim": "#4fdbc8", 
+                    "surface-container-lowest": "#ffffff", 
+                    "tertiary-container": "#008376", 
+                    "primary-container": "#008378", 
+                    "on-surface": "#0b1c30", 
+                    "surface-container": "#e5eeff", 
+                    "surface": "#f8f9ff", 
+                    "on-primary-container": "#f4fffc", 
+                    "secondary-fixed-dim": "#bec6e0", 
+                    "on-secondary-container": "#5c647a", 
+                    "surface-container-highest": "#d3e4fe" 
+                    }, 
+                    "borderRadius": { 
+                        "DEFAULT": "0.25rem", 
+                        "lg": "0.5rem", 
+                        "xl": "0.75rem", 
+                        "full": "9999px" 
+                    }, 
+                    "spacing": { 
+                        "space-md": "1rem", 
+                        "margin-mobile": "1rem", 
+                        "space-sm": "0.5rem", 
+                        "space-xs": "0.25rem", 
+                        "gutter": "1.5rem", 
+                        "margin": "2rem", 
+                        "gutter-sm": "1rem", 
+                        "space-lg": "1.5rem", 
+                        "space-xl": "2.5rem" 
+                    }, 
+                    "fontFamily": { 
+                        "body-sm": ["Manrope"], 
+                        "label-sm": ["Manrope"], 
+                        "label-lg": ["Manrope"], 
+                        "headline-sm": ["Manrope"], 
+                        "display-lg": ["Manrope"], 
+                        "body-md": ["Manrope"], 
+                        "label-md": ["Manrope"], 
+                        "headline-lg": ["Manrope"], 
+                        "headline-md": ["Manrope"], 
+                        "body-lg": ["Manrope"], 
+                        "display-lg-mobile": ["Manrope"] 
+                    }, 
+                    "fontSize": { 
+                        "body-sm": ["12px", { 
+                            "lineHeight": "18px", 
+                            "fontWeight": "400" 
+                        }], 
+                        "label-sm": ["11px", { 
+                            "lineHeight": "14px", 
+                            "letterSpacing": "0.04em", 
+                            "fontWeight": "700" 
+                        }], 
+                        "label-lg": ["14px", { 
+                            "lineHeight": "20px", 
+                            "letterSpacing": "0.01em", 
+                            "fontWeight": "600" 
+                        }], 
+                        "headline-sm": ["18px", { 
+                            "lineHeight": "26px", 
+                            "letterSpacing": "-0.005em", 
+                            "fontWeight": "600" 
+                        }], 
+                        "display-lg": ["40px", { 
+                            "lineHeight": "48px", 
+                            "letterSpacing": "-0.02em", 
+                            "fontWeight": "700" 
+                        }], 
+                        "body-md": ["14px", { 
+                            "lineHeight": "22px", 
+                            "fontWeight": "400" 
+                        }], 
+                        "label-md": ["12px", { 
+                            "lineHeight": "16px", 
+                            "letterSpacing": "0.02em", 
+                            "fontWeight": "600" 
+                        }], 
+                        "headline-lg": ["28px", { 
+                            "lineHeight": "36px", 
+                            "letterSpacing": "-0.015em", 
+                            "fontWeight": "600" 
+                        }], 
+                        "headline-md": ["22px", { 
+                                "lineHeight": "30px", 
+                                "letterSpacing": "-0.01em",
+                                "fontWeight": "600" 
+                        }], 
+                        "body-lg": ["16px", { 
+                            "lineHeight": "24px", 
+                            "fontWeight": "400" 
+                        }], 
+                        "display-lg-mobile": ["30px", { 
+                            "lineHeight": "38px", 
+                            "letterSpacing": "-0.01em", 
+                            "fontWeight": "700" 
+                        }] 
+                    } 
+                } 
+            } 
+        }
+    </script>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased">
+
+    <!-- Lớp phủ khi mở sidebar trên màn hình nhỏ -->
+    <div id="qtOverlay" class="fixed inset-0 z-40 bg-inverse-surface/40 hidden lg:hidden"></div>
+
+    <!-- Sidebar quản trị -->
+    <aside id="qtSidebar"
+           class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col pt-4 pb-6 shadow-[0_1px_8px_rgba(0,0,0,0.04)] -translate-x-full lg:translate-x-0 transition-transform">
+        <div class="px-6 mb-6 flex items-center justify-between">
+            <div class="flex flex-col">
+                <span class="font-headline-sm text-headline-sm text-primary tracking-tight">@clinic.BrandName</span>
+                <span class="font-label-sm text-[10px] text-outline tracking-wider uppercase">@clinic.BrandSub</span>
+            </div>
+            <button type="button" id="qtSidebarClose" class="lg:hidden w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-outline" aria-label="Đóng menu">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+
+        <div class="px-4 mb-4">
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-surface-container-high/60">
+                <div class="flex flex-col">
+                    <span class="font-label-sm text-[10px] text-outline uppercase">Chế độ vận hành</span>
+                    <span class="font-label-md text-label-md text-primary font-bold">Cổng Quản Trị Y Khoa</span>
+                </div>
+                <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-4 space-y-1 overflow-y-auto" aria-label="Điều hướng quản trị">
+            <a asp-controller="QuanTri" asp-action="Index"
+               class="@(laLichLamViec ? "bg-primary-container text-on-primary-container font-bold rounded-lg shadow-sm" : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface") flex items-center px-3 py-2.5 rounded-lg transition-all font-label-lg text-label-lg"
+               aria-current="@(laLichLamViec ? "page" : null)">Lịch làm việc Bác sĩ</a>
+
+            <a asp-controller="QuanTri" asp-action="QuanLyLichHen"
+               class="@(laLichHen ? "bg-primary-container text-on-primary-container font-bold rounded-lg shadow-sm" : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface") flex items-center px-3 py-2.5 rounded-lg transition-all font-label-lg text-label-lg"
+               aria-current="@(laLichHen ? "page" : null)">Quản lý Lịch hẹn &amp; Tiếp đón</a>
+
+            <a asp-controller="QuanTri" asp-action="DuyetDonBaoBan"
+               class="@(laDonBaoBan ? "bg-primary-container text-on-primary-container font-bold rounded-lg shadow-sm" : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface") flex items-center px-3 py-2.5 rounded-lg transition-all font-label-lg text-label-lg"
+               aria-current="@(laDonBaoBan ? "page" : null)">Duyệt đơn báo bận</a>
+        </nav>
+
+        @if (clinic.HasHotline)
+        {
+            <div class="px-4 pt-3 mt-auto">
+                <div class="p-3 rounded-xl bg-surface-container flex items-center justify-between">
+                    <div class="flex items-center gap-space-xs">
+                        <span class="material-symbols-outlined text-[18px] text-primary">support_agent</span>
+                        <div class="flex flex-col">
+                            <span class="font-label-sm text-[10px] text-outline">Hotline hỗ trợ nội bộ</span>
+                            <span class="font-label-sm text-label-sm font-bold text-primary">@clinic.HotlineText</span>
+                        </div>
+                    </div>
+                    <span class="w-2 h-2 rounded-full bg-primary"></span>
+                </div>
+            </div>
+        }
+    </aside>
+
+    <div class="lg:pl-64">
+        <!-- Header quản trị -->
+        <header class="fixed top-0 left-0 lg:left-64 right-0 h-16 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-30 flex items-center justify-between px-4 lg:px-gutter">
+            <div class="flex items-center gap-space-sm min-w-0">
+                <button type="button" id="qtMenuToggle" class="lg:hidden w-9 h-9 rounded-lg bg-surface-container-low flex items-center justify-center text-on-surface-variant" aria-label="Mở menu">
+                    <span class="material-symbols-outlined text-[22px]">menu</span>
+                </button>
+                <div class="hidden md:flex items-center px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant min-w-0">
+                    <span class="font-label-sm text-label-sm text-outline truncate">Hệ thống Điều phối Lâm sàng &amp; Chăm sóc Da chuyên sâu</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-space-md">
+                @if (clinic.HasHotline)
+                {
+                    <a class="hidden sm:flex items-center gap-space-xs text-primary hover:text-tertiary transition-colors font-label-md text-label-md" href="tel:@clinic.HotlineDialNumber">
+                        <span class="material-symbols-outlined text-[18px]">phone_in_talk</span>
+                        <span>@clinic.HotlineText</span>
+                    </a>
+                }
+
+                <div class="flex items-center gap-space-xs pl-space-xs">
+                    <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-md text-label-md font-bold ring-2 ring-primary/20" aria-hidden="true">@chuCai</div>
+                    <div class="hidden sm:flex flex-col text-left max-w-[180px]">
+                        <span class="font-label-md text-label-md font-bold text-on-surface truncate" title="@tenTaiKhoan">@tenTaiKhoan</span>
+                        <span class="font-label-sm text-[10px] text-outline leading-tight">Quản trị viên Clinic</span>
+                    </div>
+                </div>
+
+                <form asp-controller="Authentication" asp-action="signOut" method="post">
+                    <button type="submit" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-label-md text-label-md transition-colors" title="Đăng xuất">
+                        <span class="material-symbols-outlined text-[18px]">logout</span>
+                        <span class="hidden sm:inline">Đăng xuất</span>
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <main class="w-full pt-16 bg-surface min-h-screen">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/js/quantri-lich.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

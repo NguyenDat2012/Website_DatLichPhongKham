@@ -1,0 +1,285 @@
+@model BacSiQuanLyCaLamViecViewModel
+@{
+    ViewData["Title"] = "Quản lý ca làm việc";
+    ViewData["TenBacSi"] = Model.TenHienThi;
+    string NgayLabel(DateOnly ngay) => ngay.ToString("dddd, dd/MM/yyyy", new System.Globalization.CultureInfo("vi-VN"));
+    string TenTrangThai(string trangThai) => trangThai switch
+    {
+        ClinicBookingStatuses.KhungGioTrong => "Còn trống",
+        ClinicBookingStatuses.KhungGioDaDat => "Đã đặt",
+        ClinicBookingStatuses.KhungGioKhoa => "Đã khóa",
+        _ => trangThai
+    };
+    string? thanhCong = TempData["ThongBaoThanhCong"] as string;
+    string? loi = TempData["ThongBaoLoi"] as string;
+    bool coTheBaoBan = Model.CoHoSo && Model.Ngay >= Model.HomNay && Model.CaTrongNgay.Count > 0;
+    string BadgeDon(string loai) => loai switch
+    {
+        LichHenHienThi.LoaiOk => "bg-primary-fixed/40 text-primary",
+        LichHenHienThi.LoaiCho => "bg-secondary-container text-secondary",
+        LichHenHienThi.LoaiHuy => "bg-error-container text-on-error-container",
+        _ => "bg-surface-container text-outline"
+    };
+    string MauTrangThai(string trangThai) => trangThai switch
+    {
+        ClinicBookingStatuses.KhungGioTrong => "border-outline-variant/60 bg-surface-container-low text-on-surface-variant",
+        ClinicBookingStatuses.KhungGioDaDat => "border-primary/20 bg-primary/5 text-on-surface",
+        ClinicBookingStatuses.KhungGioKhoa => "border-amber-200 bg-amber-50 text-amber-950",
+        _ => "border-outline-variant bg-surface-container"
+    };
+}
+
+<div class="px-gutter py-space-lg flex flex-col gap-space-lg">
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div class="flex flex-col gap-2">
+            <div class="flex items-center gap-2 text-primary">
+                <span class="material-symbols-outlined">calendar_month</span>
+                <span class="font-label-sm uppercase tracking-wider font-bold">Cổng bác sĩ</span>
+            </div>
+            <h1 class="font-headline-lg text-on-surface font-bold">Quản lý ca làm việc</h1>
+            <p class="text-secondary">Theo dõi ca trực, trạng thái khung giờ và lịch hẹn trong tuần.</p>
+        </div>
+        @if (Model.CoHoSo)
+        {
+            <button type="button" id="bbOpen"
+                    data-ngay="@Model.NgayMacDinhDon.ToString("yyyy-MM-dd")"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-error text-on-error font-label-lg font-bold shadow-sm hover:opacity-90">
+                <span class="material-symbols-outlined text-[20px]">event_busy</span>
+                Gửi đơn báo bận
+            </button>
+        }
+    </header>
+
+    @if (!string.IsNullOrEmpty(thanhCong))
+    {
+        <div class="p-4 rounded-xl bg-primary-fixed/40 text-primary font-semibold" role="status">@thanhCong</div>
+    }
+    @if (!string.IsNullOrEmpty(loi))
+    {
+        <div class="p-4 rounded-xl bg-error-container text-on-error-container font-semibold" role="alert">@loi</div>
+    }
+
+    @if (!Model.CoHoSo)
+    {
+        <div class="p-4 rounded-xl bg-error-container text-on-error-container font-semibold">Tài khoản này chưa có hồ sơ bác sĩ. Vui lòng liên hệ quản trị viên.</div>
+    }
+    else
+    {
+        <section class="bg-surface-container-lowest rounded-2xl p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div>
+                    <h2 class="font-headline-sm font-bold text-on-surface">Lịch làm việc trong tuần</h2>
+                    <p class="text-sm text-secondary">@Model.CacNgay.FirstOrDefault()?.Ngay.ToString("dd/MM") – @Model.CacNgay.LastOrDefault()?.Ngay.ToString("dd/MM/yyyy")</p>
+                </div>
+                <form method="get" asp-action="quanLyCaLamViec" class="flex items-center gap-2">
+                    <label for="ngay" class="sr-only">Chọn ngày</label>
+                    <input id="ngay" name="ngay" type="date" value="@Model.Ngay.ToString("yyyy-MM-dd")" class="rounded-lg border-outline-variant text-sm" />
+                    <button class="px-3 py-2 rounded-lg bg-primary text-on-primary text-sm font-semibold" type="submit">Xem ngày</button>
+                </form>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+                @foreach (var day in Model.CacNgay)
+                {
+                    <a asp-action="quanLyCaLamViec" asp-route-ngay="@day.Ngay.ToString("yyyy-MM-dd")"
+                       class="rounded-xl border p-3 transition-colors @(day.DuocChon ? "border-primary bg-primary/10 ring-1 ring-primary" : "border-outline-variant/50 bg-surface-container-low/50 hover:bg-surface-container")">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs uppercase font-bold @(day.DuocChon ? "text-primary" : "text-secondary")">@day.Thu</span>
+                            @if (day.Ngay == Model.HomNay)
+                            {
+                                <span class="text-[10px] text-primary font-bold">HÔM NAY</span>
+                            }
+                        </div>
+                        <div class="mt-2 font-headline-sm font-bold text-on-surface">@day.Ngay.ToString("dd/MM")</div>
+                        <div class="mt-1 text-xs text-secondary">@day.SoCa ca làm</div>
+                    </a>
+                }
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+            <section class="xl:col-span-2 bg-surface-container-lowest rounded-2xl p-5 md:p-6 shadow-sm">
+                <div class="flex items-center justify-between gap-3 pb-5 border-b border-outline-variant/40">
+                    <div>
+                        <p class="text-xs uppercase tracking-wide text-primary font-bold">Lịch của @Model.TenHienThi</p>
+                        <h2 class="mt-1 font-headline-md font-bold">@NgayLabel(Model.Ngay)</h2>
+                    </div>
+                    <span class="px-3 py-1.5 rounded-full bg-surface-container text-secondary text-xs font-bold">@Model.CaTrongNgay.Count ca</span>
+                </div>
+
+                @if (Model.CaTrongNgay.Count == 0)
+                {
+                    <div class="py-12 text-center">
+                        <span class="material-symbols-outlined text-4xl text-outline-variant">event_busy</span>
+                        <p class="mt-2 font-semibold text-on-surface">Chưa được phân ca trong ngày này</p>
+                        <p class="mt-1 text-sm text-secondary">Chọn ngày khác để xem lịch làm việc.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="pt-5 flex flex-col gap-5">
+                        @foreach (var ca in Model.CaTrongNgay)
+                        {
+                            <article>
+                                <div class="flex items-center justify-between gap-3 mb-3">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center"><span class="material-symbols-outlined">@(ca.LoaiCa == ClinicBookingStatuses.CaSang ? "wb_sunny" : "dark_mode")</span></span>
+                                        <div>
+                                            <h3 class="font-headline-sm font-bold">@ca.TenCa</h3>
+                                            <p class="text-sm text-secondary">@ca.GioBatDau.ToString("HH:mm") – @ca.GioKetThuc.ToString("HH:mm")</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-xs text-secondary">@ca.KhungGios.Count khung giờ</span>
+                                        @if (coTheBaoBan)
+                                        {
+                                            <button type="button" class="bb-open-ca px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-xs font-semibold"
+                                                    data-ngay="@Model.Ngay.ToString("yyyy-MM-dd")"
+                                                    data-gio-a="@ca.GioBatDau.ToString("HH:mm")" data-gio-b="@ca.GioKetThuc.ToString("HH:mm")">
+                                                Báo bận cả ca
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="flex flex-col gap-2">
+                                    @foreach (var slot in ca.KhungGios)
+                                    {
+                                        <div class="rounded-xl border p-3 md:p-4 @MauTrangThai(slot.TrangThai)">
+                                            <div class="flex flex-wrap items-start justify-between gap-3">
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    <span class="px-2.5 py-1 rounded-lg bg-white/80 text-sm font-bold">@slot.GioBatDau.ToString("HH:mm") – @slot.GioKetThuc.ToString("HH:mm")</span>
+                                                    <span class="px-2.5 py-1 rounded-full bg-white/70 text-xs font-bold">@TenTrangThai(slot.TrangThai)</span>
+                                                </div>
+                                                @if (slot.TenBenhNhan != null)
+                                                {
+                                                    <div class="min-w-[190px] text-sm">
+                                                        <div class="font-bold">@slot.TenBenhNhan</div>
+                                                        <div class="mt-1 flex flex-wrap gap-2 text-xs text-secondary">
+                                                            <span>Mã BN #@slot.MaBenhNhan</span>
+                                                            <span>@LichHenHienThi.PhanLoaiQuanTri(slot.TrangThaiLichHen ?? "", Model.Ngay, slot.GioKetThuc, ClinicTime.NowVn()).Nhan</span>
+                                                        </div>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </article>
+                        }
+                    </div>
+                }
+            </section>
+
+            <aside class="bg-surface-container-lowest rounded-2xl p-5 shadow-sm">
+                <h2 class="font-headline-sm font-bold">Trạng thái khung giờ</h2>
+                <p class="mt-1 text-sm text-secondary">Các trạng thái đang dùng trong lịch làm việc.</p>
+                <div class="mt-5 flex flex-col gap-3">
+                    <div class="flex items-center gap-3"><span class="w-3 h-3 rounded-full bg-surface-container ring-1 ring-outline-variant"></span><span class="text-sm"><b>Còn trống</b> · bệnh nhân có thể đặt</span></div>
+                    <div class="flex items-center gap-3"><span class="w-3 h-3 rounded-full bg-primary"></span><span class="text-sm"><b>Đã đặt</b> · có lịch hẹn</span></div>
+                    <div class="flex items-center gap-3"><span class="w-3 h-3 rounded-full bg-amber-500"></span><span class="text-sm"><b>Đã khóa</b> · không nhận đặt lịch</span></div>
+                </div>
+                <div class="mt-6 p-4 rounded-xl bg-surface-container-low text-sm text-secondary">
+                    <div class="flex items-start gap-2"><span class="material-symbols-outlined text-primary">info</span><p>Đơn báo bận cần quản trị viên duyệt. Chỉ sau khi được duyệt, khung giờ mới bị khóa và các lịch hẹn bị ảnh hưởng mới được gửi đề xuất đổi lịch cho bệnh nhân. Lịch đã check-in hoặc đã khám được giữ nguyên.</p></div>
+                </div>
+            </aside>
+        </div>
+
+        <section class="bg-surface-container-lowest rounded-2xl p-5 md:p-6 shadow-sm">
+            <div class="flex items-center justify-between gap-3 pb-4 border-b border-outline-variant/40">
+                <div>
+                    <h2 class="font-headline-sm font-bold text-on-surface">Đơn báo bận của tôi</h2>
+                    <p class="text-sm text-secondary">@Model.DonBaoBans.Count đơn gần nhất@(Model.SoDonChoDuyet > 0 ? $" · {Model.SoDonChoDuyet} đơn chờ duyệt" : "")</p>
+                </div>
+            </div>
+            @if (Model.DonBaoBans.Count == 0)
+            {
+                <p class="py-8 text-center text-secondary">Bạn chưa gửi đơn báo bận nào.</p>
+            }
+            else
+            {
+                <ul class="divide-y divide-surface-container">
+                    @foreach (var d in Model.DonBaoBans)
+                    {
+                        <li class="py-4 flex flex-col md:flex-row md:items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-bold text-primary">#@d.Id</span>
+                                    <span class="font-bold">@d.Ngay.ToString("dd/MM/yyyy") · @d.GioBatDau.ToString("HH:mm") – @d.GioKetThuc.ToString("HH:mm")</span>
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full @BadgeDon(d.LoaiTrangThai) text-xs font-semibold">
+                                        <span class="w-2 h-2 rounded-full bg-current"></span>@d.NhanTrangThai
+                                    </span>
+                                </div>
+                                <p class="mt-1 text-sm text-on-surface whitespace-pre-line break-words">@d.LyDo</p>
+                                @if (!string.IsNullOrWhiteSpace(d.LyDoTuChoi))
+                                {
+                                    <p class="mt-1 text-sm text-error">Lý do từ chối: @d.LyDoTuChoi</p>
+                                }
+                                @if (d.TrangThai == ClinicBookingStatuses.DonDaDuyet)
+                                {
+                                    <p class="mt-1 text-xs text-secondary">Đã khóa @(d.SoKhungKhoa ?? 0) khung giờ · @(d.SoLichDoiLich ?? 0) lịch hẹn được gửi đề xuất đổi lịch.</p>
+                                }
+                                <p class="mt-1 text-xs text-secondary">Gửi lúc @d.NgayTao.ToString("dd/MM/yyyy HH:mm")</p>
+                            </div>
+                            @if (d.CoTheHuy)
+                            {
+                                <form asp-action="HuyDonBaoBan" method="post" class="bb-cancel-form shrink-0" data-ma="@d.Id">
+                                    <input type="hidden" name="maDon" value="@d.Id" />
+                                    <input type="hidden" name="ngay" value="@Model.Ngay.ToString("yyyy-MM-dd")" />
+                                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-sm font-semibold">Hủy đơn</button>
+                                </form>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    }
+</div>
+
+@if (Model.CoHoSo)
+{
+    <div id="bbModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="bbTitle">
+        <div class="absolute inset-0 bg-inverse-surface/40" data-close-bb></div>
+        <div class="relative mx-auto mt-16 w-[calc(100%-2rem)] max-w-lg max-h-[85vh] overflow-y-auto p-5 rounded-2xl bg-surface-container-lowest shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+                <h2 id="bbTitle" class="font-headline-sm font-bold">Gửi đơn báo bận đột xuất</h2>
+                <button type="button" class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center" data-close-bb aria-label="Đóng">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <form id="bbForm" asp-action="TaoDonBaoBan" method="post" class="flex flex-col gap-4">
+                <label class="flex flex-col gap-1">
+                    <span class="text-xs uppercase font-bold text-secondary">Ngày báo bận</span>
+                    <input id="bbNgay" name="Ngay" type="date" required min="@Model.HomNay.ToString("yyyy-MM-dd")"
+                           class="rounded-lg border-outline-variant text-sm" />
+                </label>
+                <div class="grid grid-cols-2 gap-4">
+                    <label class="flex flex-col gap-1">
+                        <span class="text-xs uppercase font-bold text-secondary">Từ giờ</span>
+                        <input id="bbGioA" name="GioBatDau" type="time" step="1800" required class="rounded-lg border-outline-variant text-sm" />
+                    </label>
+                    <label class="flex flex-col gap-1">
+                        <span class="text-xs uppercase font-bold text-secondary">Đến giờ</span>
+                        <input id="bbGioB" name="GioKetThuc" type="time" step="1800" required class="rounded-lg border-outline-variant text-sm" />
+                    </label>
+                </div>
+                <label class="flex flex-col gap-1">
+                    <span class="text-xs uppercase font-bold text-secondary">Lý do (quản trị viên xem, không gửi cho bệnh nhân)</span>
+                    <textarea name="LyDo" rows="3" maxlength="255" required class="rounded-lg border-outline-variant text-sm"></textarea>
+                </label>
+                <div class="p-3 rounded-xl bg-surface-container-low text-sm text-secondary">
+                    Đơn được gửi cho quản trị viên duyệt. Trong lúc chờ duyệt, khung giờ <b>chưa bị khóa</b> và bệnh nhân vẫn có thể đặt lịch.
+                </div>
+                <div id="bbError" class="hidden text-sm text-error font-semibold"></div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" data-close-bb class="px-4 py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-sm font-semibold">Hủy</button>
+                    <button type="submit" id="bbSubmit" class="px-4 py-2 rounded-lg bg-error text-on-error text-sm font-bold hover:opacity-90">Gửi đơn</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/bacsi-calamviec.js" asp-append-version="true"></script>
+}

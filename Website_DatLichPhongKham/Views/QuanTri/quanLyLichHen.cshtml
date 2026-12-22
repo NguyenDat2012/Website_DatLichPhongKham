@@ -1,0 +1,414 @@
+@model QuanLyLichHenPageViewModel
+@{
+    ViewData["Title"] = "Quản lý lịch hẹn & tiếp đón";
+    string ngayInput = Model.LocTatCaNgay ? Model.HomNay.ToString("yyyy-MM-dd") : (Model.NgayLoc ?? Model.HomNay).ToString("yyyy-MM-dd");
+
+    string TabClass(string? ma) =>
+        string.Equals(Model.TrangThai ?? "", ma ?? "", StringComparison.OrdinalIgnoreCase)
+            ? "px-3.5 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-bold whitespace-nowrap shadow-sm"
+            : "px-3.5 py-1.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md whitespace-nowrap shadow-sm";
+
+    int Pct(int so) => Model.SoTong == 0 ? 0 : (int)Math.Round(so * 100.0 / Model.SoTong);
+
+    // ---- Biểu đồ tròn: cùng số liệu với các thẻ (đã lọc theo ngày). Vẽ SVG thuần ở server.
+    var lat = new List<(string Nhan, int So, string Mau, bool NenSang)>
+    {
+        ("Đã xác nhận", Model.SoDaXacNhan, "#00685f", false),
+        ("Đã qua", Model.SoDaQua, "#bcc9c6", true),
+        ("Đã check-in", Model.SoDaCheckIn, "#6bd8cb", true),
+        ("Đã khám", Model.SoDaKham, "#0b1c30", false),
+        ("Chờ đổi lịch", Model.SoChoDoiLich, "#565e74", false),
+        ("Đã hủy", Model.SoDaHuy, "#ba1a1a", false)
+    };
+    // Trạng thái hiếm không có thẻ riêng (ví dụ vắng mặt): gom vào "Khác" để biểu đồ luôn đủ 100% so với Tổng.
+    int soKhac = Math.Max(0, Model.SoTong - lat.Sum(x => x.So));
+    if (soKhac > 0)
+    {
+        lat.Add(("Khác", soKhac, "#d3e4fe", true));
+    }
+    int mauSoLat = lat.Sum(x => x.So);
+
+    const int cx = 100, cy = 100, banKinh = 92;
+    string F(double v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+    (double X, double Y) Diem(double doGoc, double ban)
+    {
+        double rad = (doGoc - 90) * Math.PI / 180; // bắt đầu từ 12 giờ, chạy theo chiều kim đồng hồ
+        return (cx + ban * Math.Cos(rad), cy + ban * Math.Sin(rad));
+    }
+
+    var cacLat = new List<(string Nhan, int So, string Mau, bool NenSang, string Path, double TyLe, double GocGiua)>();
+    double gocDau = 0;
+    foreach (var l in lat)
+    {
+        if (l.So <= 0) continue;
+        double tyLe = (double)l.So / mauSoLat;
+        double gocCuoi = gocDau + tyLe * 360;
+        string path = "";
+        if (tyLe < 0.9999) // một lát chiếm trọn vòng sẽ vẽ bằng circle
+        {
+            var a = Diem(gocDau, banKinh);
+            var z = Diem(gocCuoi, banKinh);
+            path = $"M {cx} {cy} L {F(a.X)} {F(a.Y)} A {banKinh} {banKinh} 0 {(tyLe > 0.5 ? 1 : 0)} 1 {F(z.X)} {F(z.Y)} Z";
+        }
+        cacLat.Add((l.Nhan, l.So, l.Mau, l.NenSang, path, tyLe, (gocDau + gocCuoi) / 2));
+        gocDau = gocCuoi;
+    }
+    string moTaBieuDo = string.Join(", ", lat.Select(x => $"{x.Nhan} {x.So}"));
+
+    // Phần trăm trong lát (chỉ lát từ 8% trở lên). Razor coi thẻ text là thẻ đặc biệt và không xuất ra HTML,
+    // nên phần tử SVG text được dựng thành chuỗi rồi xuất bằng Html.Raw. Chỉ có số và mã màu cố định nên an toàn.
+    string nhanTrongLat = string.Concat(cacLat.Where(x => x.TyLe >= 0.08).Select(x =>
+    {
+        var t = Diem(x.GocGiua, banKinh * 0.62);
+        string mauChu = x.NenSang ? "#0b1c30" : "#ffffff";
+        return $"<text x=\"{F(t.X)}\" y=\"{F(t.Y)}\" text-anchor=\"middle\" dominant-baseline=\"central\" font-size=\"13\" font-weight=\"700\" fill=\"{mauChu}\" style=\"pointer-events:none\">{(int)Math.Round(x.TyLe * 100)}%</text>";
+    }));
+}
+
+<div class="px-gutter py-space-lg flex flex-col gap-space-lg">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+        <div class="flex flex-col">
+            <div class="flex items-center gap-space-xs">
+                <span class="w-2.5 h-2.5 rounded-full bg-primary animate-pulse"></span>
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Lễ tân &amp; tiếp đón</span>
+            </div>
+            <h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">Quản Lý Lịch Hẹn &amp; Tiếp Đón Bệnh Nhân</h1>
+            <p class="font-body-md text-body-md text-outline">Tiếp nhận và check-in ca khám tại quầy phòng khám</p>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ThongBao))
+    {
+        <div class="px-4 py-3 rounded-xl bg-primary-fixed/40 text-primary font-label-md text-label-md font-semibold">@Model.ThongBao</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.ThongBaoLoi))
+    {
+        <div class="px-4 py-3 rounded-xl bg-error-container text-on-error-container font-label-md text-label-md font-semibold">@Model.ThongBaoLoi</div>
+    }
+
+    <div class="grid grid-cols-1 lg:grid-cols-[3fr_2fr] gap-space-md items-stretch">
+        <div class="grid grid-cols-2 gap-space-md content-start">
+            <div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
+                <span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Tổng (@Model.TieuDeNgay)</span>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span class="font-headline-lg text-headline-lg text-on-surface font-bold">@Model.SoTong</span>
+                    <span class="font-body-sm text-body-sm text-outline">ca</span>
+                </div>
+                <div class="w-full bg-surface-container h-1 rounded-full mt-3 overflow-hidden"><div class="bg-primary h-full rounded-full" style="width: 100%"></div></div>
+            </div>
+            <div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm">
+                <span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Đã xác nhận</span>
+                <div class="mt-3 font-headline-lg text-headline-lg text-on-surface font-bold">@Model.SoDaXacNhan</div>
+                <div class="w-full bg-surface-container h-1 rounded-full mt-3 overflow-hidden"><div class="bg-primary h-full rounded-full" style="width: @(Pct(Model.SoDaXacNhan))%"></div></div>
+            </div>
+            <div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm">
+                <span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Đã qua</span>
+                <div class="mt-3 font-headline-lg text-headline-lg text-on-surface-variant font-bold">@Model.SoDaQua</div>
+                <div class="w-full bg-surface-container h-1 rounded-full mt-3 overflow-hidden"><div class="bg-outline h-full rounded-full" style="width: @(Pct(Model.SoDaQua))%"></div></div>
+            </div>
+            <div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm">
+                <span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Đã check-in</span>
+                <div class="mt-3 font-headline-lg text-headline-lg text-primary font-bold">@Model.SoDaCheckIn</div>
+                <div class="w-full bg-surface-container h-1 rounded-full mt-3 overflow-hidden"><div class="bg-primary h-full rounded-full" style="width: @(Pct(Model.SoDaCheckIn))%"></div></div>
+            </div>
+            <div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm">
+                <span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Đã khám</span>
+                <div class="mt-3 font-headline-lg text-headline-lg text-on-surface font-bold">@Model.SoDaKham</div>
+                <div class="w-full bg-surface-container h-1 rounded-full mt-3 overflow-hidden"><div class="bg-on-surface h-full rounded-full" style="width: @(Pct(Model.SoDaKham))%"></div></div>
+            </div>
+            <div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm">
+                <span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Chờ đổi lịch</span>
+                <div class="mt-3 font-headline-lg text-headline-lg text-secondary font-bold">@Model.SoChoDoiLich</div>
+                <div class="w-full bg-surface-container h-1 rounded-full mt-3 overflow-hidden"><div class="bg-secondary h-full rounded-full" style="width: @(Pct(Model.SoChoDoiLich))%"></div></div>
+            </div>
+            <div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm">
+                <span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Đã hủy</span>
+                <div class="mt-3 font-headline-lg text-headline-lg text-error font-bold">@Model.SoDaHuy</div>
+                <div class="w-full bg-surface-container h-1 rounded-full mt-3 overflow-hidden"><div class="bg-error h-full rounded-full" style="width: @(Pct(Model.SoDaHuy))%"></div></div>
+            </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-md">
+            <div class="flex flex-col">
+                <span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Phân bố trạng thái</span>
+                <span class="font-body-sm text-body-sm text-outline">@Model.TieuDeNgay · @Model.SoTong ca</span>
+            </div>
+
+            @if (Model.SoTong == 0)
+            {
+                <div class="flex flex-1 flex-col items-center justify-center gap-space-sm py-space-lg">
+                    <svg viewBox="0 0 200 200" class="w-40 h-40" role="img" aria-label="Chưa có lịch hẹn">
+                        <circle cx="100" cy="100" r="92" fill="#e5eeff"></circle>
+                    </svg>
+                    <span class="font-body-md text-body-md text-outline">Chưa có lịch hẹn</span>
+                </div>
+            }
+            else
+            {
+                <div class="flex flex-1 flex-col items-center justify-center gap-space-lg">
+                    <svg viewBox="0 0 200 200" class="w-full max-w-[20rem] aspect-square" role="img" aria-label="Biểu đồ tròn phân bố trạng thái lịch hẹn: @moTaBieuDo">
+                        <style>
+                            /* Hiệu ứng quét theo chiều kim đồng hồ mỗi lần tải dữ liệu: một vòng tròn mask dày phủ cả hình, nét vẽ dần từ 12 giờ. */
+                            .pie-reveal {
+                                stroke-dasharray: 100;
+                                stroke-dashoffset: 100;
+                                animation: pie-sweep 1.2s cubic-bezier(.4, 0, .2, 1) forwards;
+                            }
+
+                            @@keyframes pie-sweep {
+                                to {
+                                    stroke-dashoffset: 0;
+                                }
+                            }
+
+                            .pie-label {
+                                opacity: 0;
+                                animation: pie-fade .4s ease 1s forwards;
+                            }
+
+                            @@keyframes pie-fade {
+                                to {
+                                    opacity: 1;
+                                }
+                            }
+
+                            @@media (prefers-reduced-motion: reduce) {
+                                .pie-reveal {
+                                    animation: none;
+                                    stroke-dashoffset: 0;
+                                }
+
+                                .pie-label {
+                                    animation: none;
+                                    opacity: 1;
+                                }
+                            }
+                        </style>
+                        <defs>
+                            <mask id="pieMask" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">
+                                <circle class="pie-reveal" cx="100" cy="100" r="48" fill="none" stroke="#ffffff" stroke-width="96" pathLength="100" transform="rotate(-90 100 100)"></circle>
+                            </mask>
+                        </defs>
+                        <g mask="url(#pieMask)">
+                            @foreach (var s in cacLat)
+                            {
+                                if (string.IsNullOrEmpty(s.Path))
+                                {
+                                    <circle cx="100" cy="100" r="92" fill="@s.Mau" stroke="#ffffff" stroke-width="1.5"><title>@s.Nhan: @s.So (100%)</title></circle>
+                                }
+                                else
+                                {
+                                    <path d="@s.Path" fill="@s.Mau" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"><title>@s.Nhan: @s.So (@((int)Math.Round(s.TyLe * 100))%)</title></path>
+                                }
+                            }
+                        </g>
+                        <g class="pie-label">@Html.Raw(nhanTrongLat)</g>
+                    </svg>
+
+                    <ul class="flex flex-col gap-2 w-full max-w-sm min-w-0">
+                        @foreach (var l in lat)
+                        {
+                            <li class="flex items-center justify-between gap-space-sm font-label-md text-label-md text-on-surface">
+                                <span class="flex items-center gap-2 min-w-0">
+                                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: @l.Mau"></span>
+                                    <span class="truncate">@l.Nhan</span>
+                                </span>
+                                <span class="font-bold whitespace-nowrap">@l.So <span class="text-outline font-normal">(@((int)Math.Round(l.So * 100.0 / mauSoLat))%)</span></span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+    </div>
+
+    <form id="formLocLichHen" method="get" asp-action="QuanLyLichHen" class="flex flex-col gap-space-sm">
+        <input type="hidden" name="trang" value="1" />
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-sm">
+            <div class="relative flex-1 max-w-lg">
+                <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
+                <input id="qLichHen" name="q" value="@Model.TuKhoa" maxlength="100" autocomplete="off"
+                       class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-surface-container-lowest font-body-md text-body-md text-on-surface placeholder:text-outline/70 focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
+                       placeholder="Tìm tên bệnh nhân, SĐT, mã hẹn #..." />
+            </div>
+            <div class="flex flex-wrap items-center gap-space-sm">
+                <input type="hidden" id="ngayHidden" name="ngay" value="@Model.NgayParam" />
+                <input id="ngayLichHen" type="date" value="@ngayInput"
+                       class="px-3 py-2 rounded-xl bg-surface-container-lowest font-label-md text-label-md text-on-surface shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" />
+                <a asp-action="QuanLyLichHen" asp-route-q="@Model.TuKhoa" asp-route-trangThai="@Model.TrangThai"
+                   class="px-3 py-2 rounded-xl bg-surface-container-high/60 hover:bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">Hôm nay</a>
+                <a asp-action="QuanLyLichHen" asp-route-ngay="@ClinicBookingStatuses.BoLocTatCaNgay" asp-route-q="@Model.TuKhoa" asp-route-trangThai="@Model.TrangThai"
+                   class="px-3 py-2 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold shadow-sm">Tất cả ngày</a>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+            <a class="@TabClass(null)" asp-action="QuanLyLichHen" asp-route-ngay="@Model.NgayParam" asp-route-q="@Model.TuKhoa">Tất cả (@Model.SoTong)</a>
+            <a class="@TabClass(ClinicBookingStatuses.LichDaXacNhan)" asp-action="QuanLyLichHen" asp-route-ngay="@Model.NgayParam" asp-route-trangThai="@ClinicBookingStatuses.LichDaXacNhan" asp-route-q="@Model.TuKhoa">Đã xác nhận (@Model.SoDaXacNhan)</a>
+            <a class="@TabClass(ClinicBookingStatuses.BoLocDaQua)" asp-action="QuanLyLichHen" asp-route-ngay="@Model.NgayParam" asp-route-trangThai="@ClinicBookingStatuses.BoLocDaQua" asp-route-q="@Model.TuKhoa">Đã qua (@Model.SoDaQua)</a>
+            <a class="@TabClass(ClinicBookingStatuses.LichDaCheckIn)" asp-action="QuanLyLichHen" asp-route-ngay="@Model.NgayParam" asp-route-trangThai="@ClinicBookingStatuses.LichDaCheckIn" asp-route-q="@Model.TuKhoa">Đã check-in (@Model.SoDaCheckIn)</a>
+            <a class="@TabClass(ClinicBookingStatuses.LichDaKham)" asp-action="QuanLyLichHen" asp-route-ngay="@Model.NgayParam" asp-route-trangThai="@ClinicBookingStatuses.LichDaKham" asp-route-q="@Model.TuKhoa">Đã khám (@Model.SoDaKham)</a>
+            <a class="@TabClass(ClinicBookingStatuses.LichChoDoiLich)" asp-action="QuanLyLichHen" asp-route-ngay="@Model.NgayParam" asp-route-trangThai="@ClinicBookingStatuses.LichChoDoiLich" asp-route-q="@Model.TuKhoa">Chờ đổi lịch (@Model.SoChoDoiLich)</a>
+            <a class="@TabClass(ClinicBookingStatuses.LichDaHuy)" asp-action="QuanLyLichHen" asp-route-ngay="@Model.NgayParam" asp-route-trangThai="@ClinicBookingStatuses.LichDaHuy" asp-route-q="@Model.TuKhoa">Đã hủy (@Model.SoDaHuy)</a>
+        </div>
+        @if (!string.IsNullOrEmpty(Model.TrangThai))
+        {
+            <input type="hidden" name="trangThai" value="@Model.TrangThai" />
+        }
+    </form>
+
+    <div class="rounded-2xl bg-surface-container-lowest shadow-sm overflow-hidden flex flex-col">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-surface-container-low text-outline font-label-sm text-label-sm uppercase tracking-wider">
+                        <th class="py-3.5 px-4 font-bold">Giờ khám</th>
+                        <th class="py-3.5 px-3 font-bold">Mã hẹn</th>
+                        <th class="py-3.5 px-4 font-bold">Bệnh nhân</th>
+                        <th class="py-3.5 px-4 font-bold">Dịch vụ</th>
+                        <th class="py-3.5 px-4 font-bold">Bác sĩ</th>
+                        <th class="py-3.5 px-4 font-bold">Trạng thái</th>
+                        <th class="py-3.5 px-4 font-bold text-right">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody class="font-body-md text-body-md divide-y divide-surface-container">
+                    @if (Model.Rows.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="7" class="py-10 px-4 text-center text-outline">Không có lịch hẹn phù hợp bộ lọc.</td>
+                        </tr>
+                    }
+                    @foreach (var r in Model.Rows)
+                    {
+                        string badge = r.LoaiTrangThai switch
+                        {
+                            LichHenHienThi.LoaiCheckIn => "bg-primary-fixed/40 text-primary",
+                            LichHenHienThi.LoaiOk => "bg-primary-fixed/30 text-primary",
+                            LichHenHienThi.LoaiCho => "bg-secondary-container text-secondary",
+                            LichHenHienThi.LoaiHuy => "bg-error-container/60 text-error",
+                            LichHenHienThi.LoaiDaKham => "bg-on-surface/10 text-on-surface",
+                            _ => "bg-surface-container text-outline"
+                        };
+                        string nhanNgay = r.NgayKham == Model.HomNay ? "Hôm nay" : r.NgayKham.ToString("dd/MM/yyyy");
+                        <tr class="hover:bg-surface-container-low/60 transition-colors">
+                            <td class="py-4 px-4 whitespace-nowrap">
+                                <span class="font-label-lg text-label-lg text-on-surface font-bold">@r.GioBatDau.ToString("HH\\:mm")</span>
+                                <span class="block font-body-sm text-body-sm text-outline">@nhanNgay · @r.GioKetThuc.ToString("HH\\:mm")</span>
+                            </td>
+                            <td class="py-4 px-3 whitespace-nowrap">
+                                <span class="font-label-md text-label-md text-primary font-bold">#@r.MaLichHen</span>
+                            </td>
+                            <td class="py-4 px-4">
+                                <span class="font-label-lg text-label-lg text-on-surface font-bold">@r.TenBenhNhan</span>
+                                <span class="block font-body-sm text-body-sm text-outline">@r.SoDienThoai · @r.GioiTinh, @r.Tuoi t</span>
+                            </td>
+                            <td class="py-4 px-4">
+                                <span class="font-label-md text-label-md text-on-surface font-semibold">@r.TenDichVu</span>
+                            </td>
+                            <td class="py-4 px-4 whitespace-nowrap">
+                                <span class="font-label-md text-label-md text-on-surface font-semibold">@(string.IsNullOrWhiteSpace(r.HocVi) ? r.TenBacSi : $"{r.HocVi} {r.TenBacSi}")</span>
+                            </td>
+                            <td class="py-4 px-4 whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full @badge font-label-md text-label-md font-semibold">
+                                    <span class="w-2 h-2 rounded-full bg-current"></span>
+                                    @r.NhanTrangThai
+                                </span>
+                            </td>
+                            <td class="py-4 px-4 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-1.5 justify-end">
+                                    <a asp-action="HoSoBenhNhan" asp-route-id="@r.MaBenhNhan" asp-route-ngay="@Model.NgayParam" asp-route-trangThai="@Model.TrangThai" asp-route-q="@Model.TuKhoa" asp-route-trang="@Model.Trang"
+                                       class="px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold transition-colors">Xem hồ sơ</a>
+                                    @if (!string.IsNullOrWhiteSpace(r.SoDienThoai))
+                                    {
+                                        <a href="tel:@r.SoDienThoai" class="px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold transition-colors inline-flex items-center gap-1">
+                                            <span class="material-symbols-outlined text-[16px] text-primary">phone</span>
+                                            Gọi điện
+                                        </a>
+                                    }
+                                    @if (r.HienDeXuat)
+                                    {
+                                        <button type="button" class="js-xem-dexuat px-2.5 py-1 rounded-lg bg-secondary-container text-secondary font-label-sm text-label-sm font-semibold" data-id="@r.MaLichHen">Xem đề xuất</button>
+                                    }
+                                    @if (r.HienCheckIn)
+                                    {
+                                        <form asp-action="CheckIn" method="post" class="js-checkin inline" data-name="@r.TenBenhNhan" data-code="@r.MaLichHen">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="maLichHen" value="@r.MaLichHen" />
+                                            <input type="hidden" name="ngay" value="@Model.NgayParam" />
+                                            <input type="hidden" name="trangThai" value="@Model.TrangThai" />
+                                            <input type="hidden" name="q" value="@Model.TuKhoa" />
+                                            <input type="hidden" name="trang" value="@Model.Trang" />
+                                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-label-sm text-label-sm font-semibold shadow-sm">Check-in ngay</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-4 bg-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+            <span class="font-body-sm text-body-sm text-outline">
+                Hiển thị <span class="font-bold text-on-surface">@Model.Rows.Count</span> trên <span class="font-bold text-on-surface">@Model.TongBanGhi</span> lịch hẹn
+            </span>
+            <div class="flex items-center gap-2">
+                @if (Model.Trang <= 1)
+                {
+                    <span class="px-3 py-1.5 rounded-lg bg-surface-container-lowest text-outline opacity-50 cursor-not-allowed font-label-sm text-label-sm font-semibold shadow-sm">Trước</span>
+                }
+                else
+                {
+                    <a asp-action="QuanLyLichHen" asp-route-ngay="@Model.NgayParam" asp-route-trangThai="@Model.TrangThai" asp-route-q="@Model.TuKhoa" asp-route-trang="@(Model.Trang - 1)"
+                       class="px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container font-label-sm text-label-sm font-semibold shadow-sm">Trước</a>
+                }
+                <span class="w-8 h-8 rounded-lg bg-primary text-on-primary font-label-sm text-label-sm font-bold flex items-center justify-center shadow-sm">@Model.Trang</span>
+                <span class="font-body-sm text-body-sm text-outline">/ @Model.TongTrang</span>
+                @if (Model.Trang >= Model.TongTrang)
+                {
+                    <span class="px-3 py-1.5 rounded-lg bg-surface-container-lowest text-outline opacity-50 cursor-not-allowed font-label-sm text-label-sm font-semibold shadow-sm">Sau</span>
+                }
+                else
+                {
+                    <a asp-action="QuanLyLichHen" asp-route-ngay="@Model.NgayParam" asp-route-trangThai="@Model.TrangThai" asp-route-q="@Model.TuKhoa" asp-route-trang="@(Model.Trang + 1)"
+                       class="px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container font-label-sm text-label-sm font-semibold shadow-sm">Sau</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modalDeXuat" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-inverse-surface/40" data-close-dexuat></div>
+    <div class="relative mx-auto mt-24 w-full max-w-lg p-5 rounded-2xl bg-surface-container-lowest shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+            <h2 class="font-headline-sm text-headline-sm font-bold">Chi tiết đề xuất đổi lịch</h2>
+            <button type="button" class="w-8 h-8 rounded-full bg-surface-container" data-close-dexuat aria-label="Đóng">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+        <p id="modalDeXuatMa" class="font-body-sm text-body-sm text-outline mb-3"></p>
+        <div id="modalDeXuatBody" class="flex flex-col gap-3 max-h-[60vh] overflow-y-auto"></div>
+    </div>
+</div>
+
+<div id="modalCheckIn" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-inverse-surface/40" data-close-checkin></div>
+    <div class="relative mx-auto mt-24 w-full max-w-md p-5 rounded-2xl bg-surface-container-lowest shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+            <h2 class="font-headline-sm text-headline-sm font-bold">Xác nhận check-in</h2>
+            <button type="button" class="w-8 h-8 rounded-full bg-surface-container" data-close-checkin aria-label="Đóng">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+        <p id="modalCheckInText" class="font-body-md text-body-md text-on-surface mb-5"></p>
+        <div class="flex justify-end gap-2">
+            <button type="button" data-close-checkin class="px-4 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high font-label-md text-label-md font-semibold">Hủy</button>
+            <button type="button" id="btnXacNhanCheckIn" class="px-4 py-2 rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-semibold shadow-sm">Check-in ngay</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/quantri-lichhen.js" asp-append-version="true"></script>
+}

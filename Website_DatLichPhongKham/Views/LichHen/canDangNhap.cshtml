@@ -1,0 +1,25 @@
+﻿@model string
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/booking.css" asp-append-version="true" />
+}
+
+@{
+    ViewData["Title"] = "Cần đăng nhập";
+}
+
+<section class="clinic-booking">
+    <div class="clinic-booking-inner">
+        <div class="clinic-login-required">
+            <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+            <h1>Bạn cần đăng nhập để đặt lịch khám</h1>
+            <p>Vui lòng đăng nhập tài khoản bệnh nhân. Sau khi đăng nhập, bạn sẽ quay lại đúng dịch vụ vừa chọn.</p>
+            <div class="clinic-login-required-actions">
+                <a asp-controller="Authentication" asp-action="signIn" asp-route-returnUrl="@Model"
+                   class="clinic-login-required-primary">Đăng nhập</a>
+                <a asp-controller="Authentication" asp-action="signUp"
+                   class="clinic-login-required-secondary">Tạo tài khoản mới</a>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,91 @@
+﻿@model DatLichPageViewModel
+@* Phần "Chọn Ngày & Giờ Khám". Mở trang: view datLich nhúng partial này; đổi ngày/tuần/bác sĩ: controller chỉ trả partial này. *@
+<input type="hidden" name="Ngay" value="@Model.SelectedDate" />
+<input type="hidden" name="TuanBatDau" value="@Model.TuanBatDau" />
+
+<div class="clinic-booking-section-head">
+    <h2 class="clinic-booking-section-title">
+        <span class="material-symbols-outlined">calendar_today</span>
+        <span>Chọn Ngày &amp; Giờ Khám</span>
+    </h2>
+    <div class="clinic-booking-month">
+        <button type="button" class="clinic-booking-week-nav" id="bookingPrevWeek" aria-label="Tuần trước"
+                data-tuan="@Model.TuanTruoc" data-ngay="@Model.TuanTruoc"
+            @(Model.CoTheLuiTuan ? null : "disabled")>
+            <span class="material-symbols-outlined" style="font-size: 18px;">chevron_left</span>
+        </button>
+        <span id="bookingMonthLabel">@Model.MonthLabel</span>
+        <button type="button" class="clinic-booking-week-nav" id="bookingNextWeek" aria-label="Tuần sau"
+                data-tuan="@Model.TuanSau" data-ngay="@Model.TuanSau">
+            <span class="material-symbols-outlined" style="font-size: 18px;">chevron_right</span>
+        </button>
+    </div>
+</div>
+
+<div class="clinic-booking-days" id="bookingDays">
+    @foreach (var day in Model.Days)
+    {
+        <button type="button"
+                class="clinic-booking-day @(day.Selected ? "is-selected" : "")"
+                data-tuan="@Model.TuanBatDau"
+                data-ngay="@day.Date">
+            <span class="clinic-booking-day-wd">@day.WeekdayLabel</span>
+            <span class="clinic-booking-day-num">@day.DayNumber</span>
+        </button>
+    }
+</div>
+
+<div class="clinic-booking-slots">
+    <div>
+        <p class="clinic-booking-buoi-label">
+            <span class="material-symbols-outlined">wb_twilight</span> Buổi sáng
+        </p>
+        <div id="bookingMorningSlots">
+            @if (!Model.MorningSlots.Any())
+            {
+                <p class="clinic-booking-empty">Không có khung giờ trong buổi này.</p>
+            }
+            else
+            {
+                <div class="clinic-booking-slot-grid">
+                    @foreach (var slot in Model.MorningSlots)
+                    {
+                        <button type="button"
+                                class="clinic-booking-slot @(slot.Available ? "" : "is-busy")"
+                            @(slot.Available ? null : "disabled")
+                                data-id="@slot.Id"
+                                data-label="@slot.Label">
+                            @slot.Label
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+    <div>
+        <p class="clinic-booking-buoi-label">
+            <span class="material-symbols-outlined">wb_sunny</span> Buổi chiều
+        </p>
+        <div id="bookingAfternoonSlots">
+            @if (!Model.AfternoonSlots.Any())
+            {
+                <p class="clinic-booking-empty">Không có khung giờ trong buổi này.</p>
+            }
+            else
+            {
+                <div class="clinic-booking-slot-grid">
+                    @foreach (var slot in Model.AfternoonSlots)
+                    {
+                        <button type="button"
+                                class="clinic-booking-slot @(slot.Available ? "" : "is-busy")"
+                            @(slot.Available ? null : "disabled")
+                                data-id="@slot.Id"
+                                data-label="@slot.Label">
+                            @slot.Label
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,40 @@
+@using Microsoft.Extensions.Options
+@inject IOptions<ClinicInfoOptions> ClinicInfo
+@*
+    FOOTER: nội dung lấy từ appsettings.json > ClinicInfo.
+    "Quy trình khám" chưa có Controller/Action nên hiển thị dạng không bấm được;
+    khi có Action thật, đổi <span> thành <a asp-controller="..." asp-action="..."> cùng class.
+*@
+@{
+    var clinic = ClinicInfo.Value;
+    var currentYear = DateTime.Now.Year;
+}
+
+<footer class="clinic-footer">
+    <div class="clinic-footer-inner">
+        <!-- Thương hiệu, mô tả và bản quyền -->
+        <div class="clinic-footer-info">
+            <div class="clinic-footer-brand-line">
+                <span class="clinic-footer-brand-name">@clinic.ClinicName</span>
+                @if (!string.IsNullOrWhiteSpace(clinic.Slogan))
+                {
+                    <span class="clinic-footer-dot" aria-hidden="true">•</span>
+                    <span class="clinic-footer-slogan">@clinic.Slogan</span>
+                }
+            </div>
+            <div class="clinic-footer-copyright">
+                &copy; @currentYear @clinic.ClinicName. All rights reserved.
+            </div>
+        </div>
+
+        <!-- Liên kết nhanh -->
+        <nav class="clinic-footer-links" aria-label="Liên kết chân trang">
+            @if (clinic.HasHotline)
+            {
+                <a href="tel:@clinic.HotlineDialNumber" class="clinic-footer-link" aria-label="Hotline phòng khám @clinic.HotlineText">Hotline: @clinic.HotlineText</a>
+            }
+            <a asp-area="" asp-controller="Home" asp-action="Privacy" class="clinic-footer-link">Chính sách bảo mật</a>
+            <span class="clinic-footer-link clinic-footer-link--disabled" role="link" aria-disabled="true">Quy trình khám</span>
+        </nav>
+    </div>
+</footer>

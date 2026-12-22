@@ -1,0 +1,605 @@
+.clinic-service {
+    --cs-primary: var(--clinic-primary, #00685f);
+    --cs-primary-hover: var(--clinic-primary-hover, #00685d);
+    --cs-surface: var(--clinic-surface, #ffffff);
+    --cs-bg: #f8faff;
+    --cs-low: var(--clinic-surface-container-low, #eff4ff);
+    --cs-container: var(--clinic-surface-container, #e5eeff);
+    --cs-high: var(--clinic-surface-container-high, #dce9ff);
+    --cs-text: var(--clinic-text-main, #0b1c30);
+    --cs-text-variant: var(--clinic-text-variant, #3d4947);
+    --cs-outline: var(--clinic-outline, #6d7a77);
+    width: 100%;
+    padding-bottom: 4rem;
+    background-color: var(--cs-bg);
+    font-family: var(--clinic-font-family, 'Manrope', sans-serif);
+    color: var(--cs-text);
+    box-sizing: border-box;
+}
+
+    .clinic-service *,
+    .clinic-service *::before,
+    .clinic-service *::after {
+        box-sizing: border-box;
+    }
+
+    .clinic-service [hidden] {
+        display: none !important;
+    }
+
+    .clinic-service .material-symbols-outlined {
+        line-height: 1;
+        user-select: none;
+    }
+
+/* ---------- Hero ---------- */
+.clinic-service-hero,
+.clinic-service-list-section {
+    width: 100%;
+    max-width: 80rem;
+    margin: 0 auto;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+}
+
+.clinic-service-hero {
+    padding-top: 1.5rem;
+    padding-bottom: 2rem;
+}
+
+.clinic-service-list-section {
+    padding-bottom: 4rem;
+}
+
+@media (min-width: 768px) {
+    .clinic-service-hero,
+    .clinic-service-list-section {
+        padding-left: 2rem;
+        padding-right: 2rem;
+    }
+}
+
+.clinic-service-hero-head {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding-bottom: 2rem;
+}
+
+@media (min-width: 768px) {
+    .clinic-service-hero-head {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+    }
+}
+
+.clinic-service-hero-text {
+    max-width: 48rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.clinic-service-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: fit-content;
+    max-width: 100%;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    background-color: var(--cs-high);
+    color: var(--cs-primary);
+    font-size: 11px;
+    line-height: 14px;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+    .clinic-service-badge .material-symbols-outlined {
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+.clinic-service-title {
+    margin: 0;
+    font-size: 30px;
+    line-height: 38px;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    color: var(--cs-text);
+}
+
+@media (min-width: 768px) {
+    .clinic-service-title {
+        font-size: 40px;
+        line-height: 48px;
+    }
+}
+
+.clinic-service-lead {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.625;
+    color: var(--cs-text-variant);
+}
+
+/* ---------- Thanh công cụ: tìm kiếm + sắp xếp ---------- */
+.clinic-service-toolbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 1rem;
+    background-color: var(--cs-surface);
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+@media (min-width: 992px) {
+    .clinic-service-toolbar {
+        flex-direction: row;
+        align-items: center;
+    }
+}
+
+.clinic-service-search {
+    position: relative;
+    flex: 1 1 0%;
+    min-width: 0;
+}
+
+@media (min-width: 576px) {
+    .clinic-service-search {
+        min-width: 280px;
+    }
+}
+
+.clinic-service-search .material-symbols-outlined {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 20px;
+    color: var(--cs-outline);
+    pointer-events: none;
+}
+
+.clinic-service-search input {
+    width: 100%;
+    padding: 10px 16px 10px 44px;
+    border: none;
+    border-radius: 0.75rem;
+    background-color: var(--cs-low);
+    color: var(--cs-text);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 22px;
+    transition: background-color 0.15s, box-shadow 0.15s;
+}
+
+    .clinic-service-search input::placeholder {
+        color: var(--cs-outline);
+    }
+
+    .clinic-service-search input:focus {
+        outline: none;
+        background-color: var(--cs-surface);
+        box-shadow: 0 0 0 2px rgba(0, 104, 95, 0.2);
+    }
+
+.clinic-service-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+@media (min-width: 576px) {
+    .clinic-service-controls {
+        justify-content: flex-end;
+    }
+}
+
+.clinic-service-counter {
+    padding: 0 0.5rem;
+    font-size: 11px;
+    line-height: 14px;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+    color: var(--cs-outline);
+}
+
+    .clinic-service-counter strong {
+        color: var(--cs-primary);
+    }
+
+.clinic-service-sort {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 6px 12px;
+    border-radius: 0.75rem;
+    background-color: var(--cs-low);
+}
+
+    .clinic-service-sort .material-symbols-outlined {
+        font-size: 18px;
+        color: var(--cs-outline);
+    }
+
+    .clinic-service-sort label {
+        margin: 0;
+        font-size: 11px;
+        line-height: 14px;
+        letter-spacing: 0.04em;
+        font-weight: 700;
+        color: var(--cs-outline);
+    }
+
+    .clinic-service-sort select {
+        padding: 4px 24px 4px 4px;
+        border: none;
+        background-color: transparent;
+        color: var(--cs-text);
+        font-family: inherit;
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+        .clinic-service-sort select:focus {
+            outline: none;
+        }
+
+/* ---------- Tab loại dịch vụ ---------- */
+.clinic-service-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding: 1rem 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+    .clinic-service-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+.clinic-service-tab {
+    flex-shrink: 0;
+    padding: 8px 16px;
+    border-radius: 9999px;
+    background-color: var(--cs-low);
+    color: var(--cs-text-variant);
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.02em;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+    .clinic-service-tab:hover {
+        background-color: var(--cs-container);
+        color: var(--cs-text-variant);
+    }
+
+.clinic-service-tab--active,
+.clinic-service-tab--active:hover {
+    background-color: var(--cs-primary);
+    color: #ffffff;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+/* ---------- Lưới thẻ dịch vụ ---------- */
+.clinic-service-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .clinic-service-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .clinic-service-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.clinic-service-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    background-color: var(--cs-surface);
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    transition: box-shadow 0.2s;
+}
+
+    .clinic-service-card:hover {
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    }
+
+.clinic-service-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.clinic-service-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 0.75rem;
+    background-color: rgba(0, 104, 95, 0.1);
+    color: var(--cs-primary);
+}
+
+    .clinic-service-card-icon .material-symbols-outlined {
+        font-size: 24px;
+    }
+
+.clinic-service-card-title {
+    margin: 0;
+    font-size: 18px;
+    line-height: 26px;
+    letter-spacing: -0.005em;
+    font-weight: 700;
+    color: var(--cs-text);
+    transition: color 0.15s;
+}
+
+.clinic-service-card:hover .clinic-service-card-title {
+    color: var(--cs-primary);
+}
+
+.clinic-service-card-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 0.5rem 0 0;
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--cs-text-variant);
+}
+
+.clinic-service-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--cs-low);
+}
+
+.clinic-service-price-label {
+    display: block;
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--cs-outline);
+}
+
+.clinic-service-price {
+    display: block;
+    font-size: 22px;
+    line-height: 30px;
+    letter-spacing: -0.01em;
+    font-weight: 700;
+    color: var(--cs-text);
+}
+
+.clinic-service-book-btn {
+    flex-shrink: 0;
+    padding: 10px 20px;
+    border-radius: 9999px;
+    background-color: var(--cs-primary);
+    color: #ffffff;
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0.01em;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    transition: background-color 0.15s, transform 0.15s;
+}
+
+    .clinic-service-book-btn:hover {
+        background-color: var(--cs-primary-hover);
+        color: #ffffff;
+    }
+
+    .clinic-service-book-btn:active {
+        transform: scale(0.95);
+    }
+
+    .clinic-service-book-btn:focus-visible,
+    .clinic-service-tab:focus-visible {
+        outline: 2px solid var(--cs-primary);
+        outline-offset: 2px;
+    }
+
+/* ---------- Trạng thái rỗng ---------- */
+.clinic-service-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 3rem 1.5rem;
+    border-radius: 1rem;
+    background-color: var(--cs-surface);
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    text-align: center;
+}
+
+    .clinic-service-empty .material-symbols-outlined {
+        font-size: 48px;
+        color: var(--cs-primary);
+        opacity: 0.6;
+    }
+
+    .clinic-service-empty h2 {
+        margin: 0;
+        font-size: 18px;
+        line-height: 26px;
+        font-weight: 700;
+        color: var(--cs-text);
+    }
+
+    .clinic-service-empty p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 22px;
+        color: var(--cs-text-variant);
+    }
+
+.clinic-service-empty-link {
+    margin-top: 0.75rem;
+    padding: 10px 20px;
+    border-radius: 9999px;
+    background-color: var(--cs-primary);
+    color: #ffffff;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+    .clinic-service-empty-link:hover {
+        background-color: var(--cs-primary-hover);
+        color: #ffffff;
+    }
+
+/* ---------- Cam kết chất lượng ---------- */
+.clinic-service-assurance {
+    width: 100%;
+    padding: 4rem 0;
+    background-color: var(--cs-surface);
+}
+
+.clinic-service-assurance-inner {
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+}
+
+@media (min-width: 768px) {
+    .clinic-service-assurance-inner {
+        padding: 0 2rem;
+    }
+}
+
+.clinic-service-assurance-head {
+    max-width: 42rem;
+    margin: 0 auto 3rem;
+    text-align: center;
+}
+
+.clinic-service-assurance-kicker {
+    font-size: 11px;
+    line-height: 14px;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--cs-primary);
+}
+
+.clinic-service-assurance-head h2 {
+    margin: 0.5rem 0 0;
+    font-size: 24px;
+    line-height: 32px;
+    letter-spacing: -0.015em;
+    font-weight: 700;
+    color: var(--cs-text);
+}
+
+@media (min-width: 768px) {
+    .clinic-service-assurance-head h2 {
+        font-size: 28px;
+        line-height: 36px;
+    }
+}
+
+.clinic-service-assurance-head p {
+    margin: 0.5rem 0 0;
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--cs-text-variant);
+}
+
+.clinic-service-assurance-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .clinic-service-assurance-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .clinic-service-assurance-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.clinic-service-assurance-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    background-color: var(--cs-low);
+}
+
+.clinic-service-assurance-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 0.75rem;
+    background-color: rgba(0, 104, 95, 0.1);
+    color: var(--cs-primary);
+}
+
+    .clinic-service-assurance-icon .material-symbols-outlined {
+        font-size: 26px;
+    }
+
+.clinic-service-assurance-item h4 {
+    margin: 0;
+    font-size: 18px;
+    line-height: 26px;
+    letter-spacing: -0.005em;
+    font-weight: 700;
+    color: var(--cs-text);
+}
+
+.clinic-service-assurance-item p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.625;
+    color: var(--cs-text-variant);
+}

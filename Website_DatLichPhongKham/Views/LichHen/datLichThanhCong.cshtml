@@ -1,0 +1,109 @@
+﻿@model DatLichThanhCongViewModel
+@using Microsoft.Extensions.Options
+@inject IOptions<ClinicInfoOptions> ClinicInfo
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/booking.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/booking-success.css" asp-append-version="true" />
+}
+
+
+@{
+    ViewData["Title"] = "Đặt lịch khám thành công";
+    ClinicInfoOptions clinic = ClinicInfo.Value;
+    string tenThuongHieu = $"{clinic.BrandName} {clinic.BrandSub}".Trim();
+}
+
+<section class="clinic-booking-success">
+    <div class="clinic-booking-success-inner">
+
+        <!-- Biểu tượng + tiêu đề + mã lịch hẹn + số điện thoại -->
+        <div class="clinic-booking-success-hero">
+            <div class="clinic-booking-success-badge">
+                <span class="clinic-booking-success-badge-ping" aria-hidden="true"></span>
+                <div class="clinic-booking-success-badge-icon">
+                    <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                </div>
+            </div>
+
+            <h1 class="clinic-booking-success-title">Đặt lịch khám thành công!</h1>
+            <p class="clinic-booking-success-lead">
+                Lịch hẹn của bạn đã được ghi nhận vào hệ thống phòng khám @tenThuongHieu.
+            </p>
+
+            <div class="clinic-booking-success-summary">
+                <div class="clinic-booking-success-code">
+                    <span class="material-symbols-outlined" aria-hidden="true">tag</span>
+                    <span>Mã lịch hẹn: <strong>#@Model.MaLichHen</strong></span>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.SoDienThoai))
+                {
+                    <div class="clinic-booking-success-phone">
+                        <span class="material-symbols-outlined" aria-hidden="true">call</span>
+                        <span>Số điện thoại đăng ký: <strong>@Model.SoDienThoai</strong></span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Lưu ý trước khi đến khám -->
+        <div class="clinic-booking-success-card">
+            <div class="clinic-booking-success-card-head">
+                <span class="material-symbols-outlined" aria-hidden="true">medical_information</span>
+                <h2>Lưu ý y khoa trước khi đến khám</h2>
+            </div>
+
+            <div class="clinic-booking-success-notes">
+                <div class="clinic-booking-success-note">
+                    <div class="clinic-booking-success-note-title">
+                        <span class="material-symbols-outlined" aria-hidden="true">timer</span>
+                        <span>Đến trước 10 phút</span>
+                    </div>
+                    <p>Hỗ trợ soi da đa tầng kỹ thuật số và chuẩn bị làm sạch da cơ bản trước phác đồ.</p>
+                </div>
+
+                <div class="clinic-booking-success-note">
+                    <div class="clinic-booking-success-note-title">
+                        <span class="material-symbols-outlined" aria-hidden="true">face</span>
+                        <span>Không trang điểm</span>
+                    </div>
+                    <p>Vui lòng không dùng mỹ phẩm trang điểm trước 2 tiếng để bác sĩ đánh giá chính xác bề mặt da.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hai nút điều hướng -->
+        <div class="clinic-booking-success-actions">
+
+            @* <button type="button"
+                    class="clinic-booking-success-btn clinic-booking-success-btn--primary"
+                    disabled
+                    title="Chức năng đang được hoàn thiện">
+                <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+                <span>Quản lý lịch hẹn của tôi</span>
+            </button *@
+
+            <a asp-controller="BenhNhan" asp-action="Index"
+               class="clinic-booking-success-btn clinic-booking-success-btn--primary">
+                <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+                <span>Quản lý lịch hẹn của tôi</span>
+            </a>
+
+            <a asp-controller="Home" asp-action="Index"
+               class="clinic-booking-success-btn clinic-booking-success-btn--secondary">
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                <span>Quay về trang chủ</span>
+            </a>
+        </div>
+
+        @if (clinic.HasHotline)
+        {
+            <p class="clinic-booking-success-note-urgent">
+                Nếu có triệu chứng da liễu cấp tính (dị ứng nặng, bỏng rát, mẩn đỏ diện rộng), vui lòng liên hệ ngay hotline
+                <a href="tel:@clinic.HotlineDialNumber"><strong>@clinic.HotlineDisplay</strong></a>
+                để được can thiệp ưu tiên.
+            </p>
+        }
+    </div>
+</section>

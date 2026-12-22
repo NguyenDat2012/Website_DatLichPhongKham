@@ -1,0 +1,272 @@
+﻿.clinic-reschedule {
+    --cr-primary: var(--clinic-primary, #00685f);
+    --cr-primary-hover: var(--clinic-primary-hover, #00685d);
+    --cr-surface: var(--clinic-surface, #ffffff);
+    --cr-low: var(--clinic-surface-container-low, #eff4ff);
+    --cr-container: var(--clinic-surface-container, #e5eeff);
+    --cr-text: var(--clinic-text-main, #0b1c30);
+    --cr-variant: var(--clinic-text-variant, #3d4947);
+    --cr-outline: var(--clinic-outline, #6d7a77);
+    --cr-error: var(--clinic-error, #ba1a1a);
+    width: 100%;
+    padding-bottom: 4rem;
+    background-color: #f8faff;
+    font-family: var(--clinic-font-family, 'Manrope', sans-serif);
+    color: var(--cr-text);
+    box-sizing: border-box;
+}
+
+    .clinic-reschedule *,
+    .clinic-reschedule *::before,
+    .clinic-reschedule *::after {
+        box-sizing: border-box;
+    }
+
+    .clinic-reschedule .material-symbols-outlined {
+        line-height: 1;
+        user-select: none;
+    }
+
+.clinic-reschedule-inner {
+    width: 100%;
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+    .clinic-reschedule-inner {
+        padding: 3rem 2rem;
+    }
+}
+
+.clinic-reschedule-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cr-primary);
+}
+
+.clinic-reschedule-head h1 {
+    margin: 0.25rem 0 0.5rem;
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+.clinic-reschedule-head p {
+    margin: 0;
+    color: var(--cr-variant);
+    line-height: 1.6;
+}
+
+.clinic-reschedule-card {
+    background: var(--cr-surface);
+    border-radius: 1rem;
+    padding: 1.25rem;
+    box-shadow: 0 1px 3px rgba(11, 28, 48, 0.08);
+}
+
+.clinic-reschedule-card-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--cr-outline);
+    margin-bottom: 0.75rem;
+}
+
+.clinic-reschedule-old-grid {
+    display: grid;
+    gap: 0.75rem;
+    text-align: left;
+}
+
+@media (min-width: 640px) {
+    .clinic-reschedule-old-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.clinic-reschedule-old-grid span {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--cr-outline);
+}
+
+.clinic-reschedule-old-grid strong {
+    font-size: 0.95rem;
+}
+
+.clinic-reschedule-old-grid .is-struck {
+    text-decoration: line-through;
+    color: var(--cr-outline);
+}
+
+.clinic-reschedule-deadline {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--cr-variant);
+}
+
+.clinic-reschedule-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.clinic-reschedule-slot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    background: var(--cr-surface);
+    border: 1px solid var(--cr-container);
+    border-radius: 1rem;
+    padding: 1rem 1.25rem;
+}
+
+    .clinic-reschedule-slot.is-disabled {
+        background: var(--cr-low);
+        opacity: 0.7;
+    }
+
+.clinic-reschedule-slot-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.clinic-reschedule-slot-time {
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.clinic-reschedule-slot-date {
+    font-size: 0.875rem;
+    color: var(--cr-variant);
+}
+
+.clinic-reschedule-slot-note {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--cr-outline);
+}
+
+.clinic-reschedule-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.65rem 1.25rem;
+    border: 0;
+    border-radius: 0.75rem;
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.clinic-reschedule-btn--primary {
+    background: var(--cr-primary);
+    color: #fff;
+}
+
+    .clinic-reschedule-btn--primary:hover {
+        background: var(--cr-primary-hover);
+        color: #fff;
+    }
+
+.clinic-reschedule-btn--ghost {
+    background: var(--cr-container);
+    color: var(--cr-text);
+}
+
+    .clinic-reschedule-btn--ghost:hover {
+        background: var(--clinic-surface-container-high, #dce9ff);
+        color: var(--cr-text);
+    }
+
+.clinic-reschedule-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.9rem 1.1rem;
+    border-radius: 0.75rem;
+    background: #ffdad6;
+    color: #93000a;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.clinic-reschedule-alert--info {
+    background: var(--cr-container);
+    color: var(--cr-text);
+}
+
+.clinic-reschedule-cancel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--cr-container);
+    font-size: 0.9rem;
+    color: var(--cr-variant);
+}
+
+.clinic-reschedule-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    text-align: center;
+    padding: 2.5rem 1rem;
+}
+
+    .clinic-reschedule-state > .material-symbols-outlined {
+        font-size: 3.5rem;
+        color: var(--cr-outline);
+    }
+
+    .clinic-reschedule-state.is-success > .material-symbols-outlined {
+        color: var(--cr-primary);
+    }
+
+    .clinic-reschedule-state h1 {
+        margin: 0;
+        font-size: 1.6rem;
+        font-weight: 700;
+    }
+
+    .clinic-reschedule-state p {
+        margin: 0;
+        max-width: 32rem;
+        color: var(--cr-variant);
+        line-height: 1.6;
+    }
+
+.clinic-reschedule-new {
+    width: 100%;
+    margin-top: 0.5rem;
+}
+
+.clinic-reschedule-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
